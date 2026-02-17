@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Online Project - ইউজার অ্যাপ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            min-height: 600px;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 20px auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* পেজ এনিমেশন */
+        .page {
+            display: none;
+            padding: 15px;
+            padding-bottom: 70px;
+            min-height: 600px;
+            background: white;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* অথ পেজ এনিমেশন */
+        #signin-page, #login-page {
+            background: linear-gradient(145deg, #667eea 0%, #764ba2 100%);
+            min-height: 600px;
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            animation: gradientBG 10s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #signin-page.active, #login-page.active {
+            display: flex;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .auth-card input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .auth-card input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+            outline: none;
+        }
+
+        .auth-card button {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .auth-card button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .auth-footer {
+            margin-top: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .auth-footer a {
+            color: #ffd700;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* নেভিগেশন বার */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid #eee;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            text-align: center;
+            color: #777;
+            font-size: 12px;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .nav-item:hover {
+            color: #667eea;
+            transform: translateY(-3px);
+        }
+
+        .nav-item.active {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .app-header h2 {
+            font-size: 22px;
+            color: #333;
+        }
+
+        .back-btn {
+            color: #667eea;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* সেল পেজের জন্য স্পেশাল স্টাইল */
+        .sell-page {
+            background: #f8faff;
+        }
+
+        /* প্রাইস কার্ড */
+        .price-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 25px 20px;
+            margin-bottom: 20px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .price-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+
+        .price-card .price-title {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .price-card .price-amount {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .price-card .price-note {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .price-card i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 80px;
+            opacity: 0.1;
+        }
+
+        /* প্রোগ্রেস কার্ড */
+        .progress-card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #eaeef5;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .progress-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .progress-count {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eaeef5;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-limit {
+            font-size: 12px;
+            color: #28a745;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .limit-exceeded {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #ff9800;
+        }
+
+        /* এডমিন ইনফো কার্ড - আপডেটেড */
+        .admin-info-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border: 1px solid #eaeef5;
+            transition: all 0.3s ease;
+        }
+
+        .admin-info-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .admin-info-card .card-title {
+            font-size: 16px;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .admin-info-card .card-title i {
+            font-size: 18px;
+        }
+
+        .admin-info-card .last-updated {
+            font-size: 11px;
+            color: #999;
+            margin-left: auto;
+        }
+
+        .admin-info-card .info-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed #eaeef5;
+            transition: all 0.3s ease;
+        }
+
+        .admin-info-card .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .admin-info-card .info-row.updated {
+            background: #f0f4ff;
+            animation: highlight 1s ease;
+        }
+
+        @keyframes highlight {
+            0% { background: #f0f4ff; }
+            50% { background: #e0e8ff; }
+            100% { background: #f0f4ff; }
+        }
+
+        .admin-info-card .info-icon {
+            width: 40px;
+            height: 40px;
+            background: #f0f4ff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-size: 18px;
+            margin-right: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .admin-info-card .info-content {
+            flex: 1;
+        }
+
+        .admin-info-card .info-label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 2px;
+        }
+
+        .admin-info-card .info-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .admin-info-card .copy-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .admin-info-card .copy-btn:hover {
+            background: #f0f4ff;
+            transform: scale(1.1);
+        }
+
+        .admin-info-card .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ফর্ম সেকশন */
+        .form-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border: 1px solid #eaeef5;
+        }
+
+        .form-section .section-title {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .form-section .section-title i {
+            color: #667eea;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .input-group .input-wrapper {
+            position: relative;
+        }
+
+        .input-group .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #eaeef5;
+            border-radius: 15px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8faff;
+        }
+
+        .input-group input:focus {
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+
+        .input-group input:disabled {
+            background: #f0f0f0;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* স্ট্যাটাস কার্ড */
+        .status-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border: 1px solid #eaeef5;
+        }
+
+        .status-card .status-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .status-card .status-header i {
+            font-size: 24px;
+            color: #667eea;
+        }
+
+        .status-card .status-header h3 {
+            font-size: 16px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .status-badge.success {
+            background: #e8f5e8;
+            color: #28a745;
+        }
+
+        .status-badge.pending {
+            background: #fff3e0;
+            color: #ff9800;
+        }
+
+        .status-badge.info {
+            background: #e3f2fd;
+            color: #2196f3;
+        }
+
+        .status-badge i {
+            margin-right: 5px;
+        }
+
+        /* সাবমিট বাটন */
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 15px;
+            width: 100%;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 20px 0 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* টিপস কার্ড */
+        .tips-card {
+            background: #f0f4ff;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .tips-card .tips-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tips-card ul {
+            list-style: none;
+        }
+
+        .tips-card li {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tips-card li i {
+            color: #28a745;
+            font-size: 12px;
+        }
+
+        /* ওয়ালেট ব্যালেন্স */
+        .wallet-balance {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .withdraw-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        /* নেটওয়ার্ক স্ট্যাটস */
+        .network-stats {
+            display: flex;
+            justify-content: space-around;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* প্রোফাইল হেডার */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-pic {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 30px;
+            margin-right: 15px;
+        }
+
+        .profile-menu {
+            background: #f8f9ff;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .profile-menu-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eaeef5;
+            display: flex;
+            align-items: center;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-menu-item:hover {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .profile-menu-item i {
+            width: 25px;
+            color: #667eea;
+            margin-right: 10px;
+        }
+
+        /* মডাল */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 350px;
+            border-radius: 20px;
+            padding: 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .close-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .task-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .info-box, .success-box, .pending-box {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+
+        .success-box {
+            background: #e8f5e8;
+            border-left: 4px solid #4caf50;
+        }
+
+        .pending-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+        }
+
+        /* কপি ফিডব্যাক */
+        .copy-feedback {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            z-index: 3000;
+            display: none;
+            animation: slideUp 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        /* রেফারেল বক্স */
+        .referral-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .referral-code {
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .copy-referral-btn {
+            background: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 30px;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-referral-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255,255,255,0.3);
+        }
+
+        .copy-referral-btn i {
+            font-size: 14px;
+        }
+
+        /* গ্রিড কার্ড */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card {
+            background: #f8f9ff;
+            padding: 15px 10px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #eaeef5;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .feature-card i {
+            font-size: 28px;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .price-tag {
+            position: absolute;
+            top: 5px;
+            right: 35px;
+            background: #28a745;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .history-icon {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .history-icon:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* ব্যানার */
+        .banner {
+            width: 100%;
+            height: 150px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .banner.default-banner {
+            background: linear-gradient(45deg, #667eea, #764ba2, #667eea);
+            color: white;
+            background-size: 200% 200%;
+        }
+
+        /* নোটিশ */
+        .welcome-notice {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .notice-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .notice-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .telegram-btn {
+            background: #0088cc;
+            color: white;
+        }
+
+        .later-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        /* লোডিং স্পিনার */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .loading-text {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* টোস্ট মেসেজ */
+        .toast-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            z-index: 10000;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .toast-message.success {
+            background: #28a745;
+        }
+        
+        .toast-message.error {
+            background: #dc3545;
+        }
+        
+        .toast-message.info {
+            background: #17a2b8;
+        }
+
+        /* লিমিট ম্যাসেজ */
+        .limit-message {
+            background: #fff3e0;
+            border: 1px solid #ff9800;
+            color: #ff9800;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .limit-message i {
+            font-size: 18px;
+        }
+
+        /* আপডেট নোটিফিকেশন */
+        .update-notification {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            animation: slideDown 0.3s ease;
+        }
+
+        .update-notification i {
+            font-size: 14px;
+        }
+
+        /* টাইমস্ট্যাম্প */
+        .timestamp-badge {
+            font-size: 10px;
+            color: #999;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <!-- লোডিং ওভারলে -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner" style="width: 50px; height: 50px; border-width: 5px;"></div>
+        <div class="loading-text">লোড হচ্ছে...</div>
+    </div>
+    
+    <!-- টোস্ট মেসেজ -->
+    <div id="toastMessage" class="toast-message"></div>
+    
+    <!-- আপডেট নোটিফিকেশন -->
+    <div id="updateNotification" class="update-notification">
+        <i class="fas fa-sync-alt fa-spin"></i>
+        <span>এডমিন সেটিংস আপডেট হয়েছে</span>
+    </div>
+
+    <!-- সাইন ইন পেজ -->
+    <div id="signin-page">
+        <div class="auth-card">
+            <h2>🚀 Online Project - সাইন ইন</h2>
+            <input type="text" id="signin-name" placeholder="আপনার নাম">
+            <input type="email" id="signin-email" placeholder="ইমেইল">
+            <input type="password" id="signin-password" placeholder="পাসওয়ার্ড">
+            <input type="text" id="signin-referral" placeholder="রেফার কোড (যদি থাকে)">
+            <button onclick="handleSignIn()">সাইন ইন <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="auth-footer">
+            <p>ইতিমধ্যে একাউন্ট আছে? <a onclick="showLoginPage()">লগইন করুন</a></p>
+        </div>
+    </div>
+
+    <!-- লগইন পেজ -->
+    <div id="login-page">
+        <div class="auth-card">
+            <h2>🔐 Online Project - লগইন</h2>
+            <input type="email" id="login-email" placeholder="ইমেইল">
+            <input type="password" id="login-password" placeholder="পাসওয়ার্ড">
+            <button onclick="handleLogin()">লগইন <i class="fas fa-sign-in-alt"></i></button>
+        </div>
+        <div class="auth-footer">
+            <p>নতুন একাউন্ট? <a onclick="showSigninPage()">সাইন ইন করুন</a></p>
+        </div>
+    </div>
+
+    <!-- হোম পেজ -->
+    <div id="home-page" class="page">
+        <div class="app-header">
+            <h2>🏠 Online Project</h2>
+            <i class="fas fa-bell" onclick="showNoticeModal()"></i>
+        </div>
+
+        <!-- স্বয়ংক্রিয় নোটিশ -->
+        <div class="welcome-notice" id="welcomeNotice">
+            <div class="notice-content">
+                <h3>
+                    <span>স্বাগতম প্রিয় ইউজার!</span>
+                    <span>❤️</span>
+                </h3>
+                <p>আমাদের সাইটে কাজ করার জন্য আপনাকে ধন্যবাদ। পেমেন্ট সমস্যা বা যে কোনো প্রয়োজনে আমাদের টেলিগ্রাম গ্রুপে যুক্ত হোন।</p>
+                <div class="notice-buttons">
+                    <button class="notice-btn telegram-btn" onclick="joinTelegram()">
+                        <i class="fab fa-telegram"></i> টেলিগ্রামে যুক্ত হন
+                    </button>
+                    <button class="notice-btn later-btn" onclick="closeWelcomeNotice()">
+                        পরে হবো
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ব্যানার সেকশন -->
+        <div id="bannerContainer" class="banner default-banner" onclick="openBannerLink()">
+            <i class="fas fa-ad" style="font-size: 40px; margin-right: 10px;"></i> ব্যানার (এডমিন)
+        </div>
+
+        <div class="referral-box">
+            <div>
+                <span>আপনার রেফার কোড</span>
+                <div class="referral-code" id="referralCodeDisplay"></div>
+            </div>
+            <button class="copy-referral-btn" onclick="copyReferral()">
+                <i class="fas fa-copy"></i> কপি
+            </button>
+        </div>
+
+        <div class="section-title">📊 আমাদের প্রোজেক্ট</div>
+        <div class="grid-2">
+            <div class="feature-card" onclick="showDailyBonusPage()">
+                <i class="fas fa-calendar-day"></i>
+                <span>ডেইলি বোনাস</span>
+                <div style="font-size: 12px; color: #28a745;" id="dailyBonusProgress">০% সম্পন্ন</div>
+            </div>
+            <div class="feature-card" onclick="showLeaderboard()">
+                <i class="fas fa-trophy"></i>
+                <span>লিডারশিপ</span>
+            </div>
+        </div>
+
+        <div class="section-title">📱 সেল অ্যাকাউন্ট</div>
+        <div class="grid-2">
+            <div class="feature-card" onclick="showGmailSellPage()">
+                <i class="fab fa-google"></i>
+                <span>জি মেইল সেল</span>
+                <div class="price-tag" id="gmailPrice">৳ ১০</div>
+                <div class="history-icon" onclick="event.stopPropagation(); showSellHistory('gmail')"><i class="fas fa-history"></i></div>
+            </div>
+            <div class="feature-card" onclick="showFacebookSellPage()">
+                <i class="fab fa-facebook"></i>
+                <span>ফেসবুক সেল</span>
+                <div class="price-tag" id="facebookPrice">৳ ১০</div>
+                <div class="history-icon" onclick="event.stopPropagation(); showSellHistory('facebook')"><i class="fas fa-history"></i></div>
+            </div>
+            <div class="feature-card" onclick="showTelegramSellPage()">
+                <i class="fab fa-telegram"></i>
+                <span>টেলিগ্রাম সেল</span>
+                <div class="price-tag" id="telegramPrice">৳ ১৫</div>
+                <div class="history-icon" onclick="event.stopPropagation(); showSellHistory('telegram')"><i class="fas fa-history"></i></div>
+            </div>
+            <div class="feature-card" onclick="showWhatsappSellPage()">
+                <i class="fab fa-whatsapp"></i>
+                <span>Whatsapp সেল</span>
+                <div class="price-tag" id="whatsappPrice">৳ ১৫</div>
+                <div class="history-icon" onclick="event.stopPropagation(); showSellHistory('whatsapp')"><i class="fas fa-history"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- জি মেইল সেল পেজ - রিয়েল-টাইম আপডেট সহ -->
+    <div id="gmail-sell-page" class="page sell-page">
+        <div class="app-header">
+            <i class="fas fa-arrow-left back-btn" onclick="goBackToHome()"></i>
+            <h2>📧 জি মেইল সেল</h2>
+            <i class="fas fa-history" onclick="showSellHistory('gmail')"></i>
+        </div>
+
+        <!-- প্রাইস কার্ড - রিয়েল-টাইম আপডেট হবে -->
+        <div class="price-card" id="gmailPriceCard">
+            <i class="fab fa-google"></i>
+            <div class="price-title">প্রতি পিস মূল্য</div>
+            <div class="price-amount">৳ <span id="gmailPriceValue" class="dynamic-value">১০</span></div>
+            <div class="price-note">* মিনিমাম ১ পিস</div>
+        </div>
+
+        <!-- প্রোগ্রেস কার্ড -->
+        <div class="progress-card" id="gmailProgressCard">
+            <div class="progress-header">
+                <span class="progress-title">আপনার অগ্রগতি</span>
+                <span class="progress-count" id="gmailProgressCount">০/২০</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="gmailProgressBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-limit" id="gmailProgressText">০টি কাজ সম্পন্ন, ২০টি বাকি</div>
+        </div>
+
+        <!-- লিমিট ম্যাসেজ -->
+        <div id="gmailLimitMessage" class="limit-message" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="gmailLimitMessageText">আজকের মতো আপনার কাজের লিমিট শেষ। আগামীকাল আবার চেষ্টা করুন।</span>
+        </div>
+
+        <!-- এডমিন তথ্য কার্ড - রিয়েল-টাইম আপডেট হবে -->
+        <div class="admin-info-card" id="gmailAdminCard">
+            <div class="card-title">
+                <i class="fas fa-shield-alt"></i>
+                <span>এডমিন প্রদত্ত তথ্য</span>
+                <span class="last-updated" id="gmailLastUpdated">
+                    <i class="fas fa-clock"></i>
+                    <span id="gmailUpdateTime">সর্বশেষ আপডেট: এখনই</span>
+                </span>
+            </div>
+            <div class="info-row" id="gmailEmailRow">
+                <div class="info-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">ইমেইল</div>
+                    <div class="info-value" id="gmailAdminEmail">gmail.sell@onlineproject.com</div>
+                </div>
+                <button class="copy-btn" onclick="copyText('gmailAdminEmail')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="info-row" id="gmailPasswordRow">
+                <div class="info-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">পাসওয়ার্ড</div>
+                    <div class="info-value" id="gmailAdminPassword">Gmail@2024</div>
+                </div>
+                <button class="copy-btn" onclick="copyText('gmailAdminPassword')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- টিপস কার্ড -->
+        <div class="tips-card">
+            <div class="tips-title">
+                <i class="fas fa-lightbulb"></i>
+                <span>টিপস</span>
+            </div>
+            <ul>
+                <li><i class="fas fa-check-circle"></i> সঠিক ইমেইল ও পাসওয়ার্ড দিন</li>
+                <li><i class="fas fa-check-circle"></i> একদিনে ২০টি পর্যন্ত কাজ জমা দিতে পারবেন</li>
+                <li><i class="fas fa-check-circle"></i> সর্বোচ্চ ২০টি কাজ করার পর আজকের লিমিট শেষ</li>
+            </ul>
+        </div>
+
+        <!-- ফর্ম সেকশন -->
+        <div class="form-section">
+            <div class="section-title">
+                <i class="fas fa-pencil-alt"></i>
+                <span>আপনার তথ্য দিন</span>
+            </div>
+            
+            <div class="input-group">
+                <label>আপনার জিমেইল</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="gmail-email" placeholder="example@gmail.com">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>পাসওয়ার্ড</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="gmail-password" placeholder="********">
+                </div>
+            </div>
+
+            <button class="submit-btn" id="gmailSubmitBtn" onclick="submitSellTask('gmail')">
+                <i class="fas fa-paper-plane"></i>
+                সাবমিট করুন
+            </button>
+        </div>
+
+        <!-- স্ট্যাটাস কার্ড -->
+        <div class="status-card">
+            <div class="status-header">
+                <i class="fas fa-calendar-check"></i>
+                <h3>আজকের কাজের অবস্থা</h3>
+            </div>
+            <div id="gmail-today-status"></div>
+        </div>
+    </div>
+
+    <!-- ফেসবুক সেল পেজ - রিয়েল-টাইম আপডেট সহ -->
+    <div id="facebook-sell-page" class="page sell-page">
+        <div class="app-header">
+            <i class="fas fa-arrow-left back-btn" onclick="goBackToHome()"></i>
+            <h2>📘 ফেসবুক সেল</h2>
+            <i class="fas fa-history" onclick="showSellHistory('facebook')"></i>
+        </div>
+
+        <div class="price-card">
+            <i class="fab fa-facebook"></i>
+            <div class="price-title">প্রতি পিস মূল্য</div>
+            <div class="price-amount">৳ <span id="facebookPriceValue">১০</span></div>
+            <div class="price-note">* মিনিমাম ১ পিস</div>
+        </div>
+
+        <!-- প্রোগ্রেস কার্ড -->
+        <div class="progress-card" id="facebookProgressCard">
+            <div class="progress-header">
+                <span class="progress-title">আপনার অগ্রগতি</span>
+                <span class="progress-count" id="facebookProgressCount">০/২০</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="facebookProgressBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-limit" id="facebookProgressText">০টি কাজ সম্পন্ন, ২০টি বাকি</div>
+        </div>
+
+        <!-- লিমিট ম্যাসেজ -->
+        <div id="facebookLimitMessage" class="limit-message" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="facebookLimitMessageText">আজকের মতো আপনার কাজের লিমিট শেষ। আগামীকাল আবার চেষ্টা করুন।</span>
+        </div>
+
+        <!-- এডমিন তথ্য কার্ড - রিয়েল-টাইম আপডেট হবে -->
+        <div class="admin-info-card">
+            <div class="card-title">
+                <i class="fas fa-shield-alt"></i>
+                <span>এডমিন প্রদত্ত তথ্য</span>
+                <span class="last-updated" id="facebookLastUpdated">
+                    <i class="fas fa-clock"></i>
+                    <span id="facebookUpdateTime">সর্বশেষ আপডেট: এখনই</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <div class="info-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">ইমেইল/ফোন</div>
+                    <div class="info-value" id="facebookAdminEmail">fb.sell@onlineproject.com</div>
+                </div>
+                <button class="copy-btn" onclick="copyText('facebookAdminEmail')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="info-row">
+                <div class="info-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">পাসওয়ার্ড</div>
+                    <div class="info-value" id="facebookAdminPassword">Facebook@2024</div>
+                </div>
+                <button class="copy-btn" onclick="copyText('facebookAdminPassword')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="tips-card">
+            <div class="tips-title">
+                <i class="fas fa-lightbulb"></i>
+                <span>টিপস</span>
+            </div>
+            <ul>
+                <li><i class="fas fa-check-circle"></i> সঠিক ইমেইল ও পাসওয়ার্ড দিন</li>
+                <li><i class="fas fa-check-circle"></i> একদিনে ২০টি পর্যন্ত কাজ জমা দিতে পারবেন</li>
+                <li><i class="fas fa-check-circle"></i> সর্বোচ্চ ২০টি কাজ করার পর আজকের লিমিট শেষ</li>
+            </ul>
+        </div>
+
+        <div class="form-section">
+            <div class="section-title">
+                <i class="fas fa-pencil-alt"></i>
+                <span>আপনার তথ্য দিন</span>
+            </div>
+            
+            <div class="input-group">
+                <label>আপনার ইমেইল/ফোন</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="facebook-email" placeholder="example@gmail.com">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>পাসওয়ার্ড</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="facebook-password" placeholder="********">
+                </div>
+            </div>
+
+            <button class="submit-btn" id="facebookSubmitBtn" onclick="submitSellTask('facebook')">
+                <i class="fas fa-paper-plane"></i>
+                সাবমিট করুন
+            </button>
+        </div>
+
+        <div class="status-card">
+            <div class="status-header">
+                <i class="fas fa-calendar-check"></i>
+                <h3>আজকের কাজের অবস্থা</h3>
+            </div>
+            <div id="facebook-today-status"></div>
+        </div>
+    </div>
+
+    <!-- টেলিগ্রাম সেল পেজ - রিয়েল-টাইম আপডেট সহ -->
+    <div id="telegram-sell-page" class="page sell-page">
+        <div class="app-header">
+            <i class="fas fa-arrow-left back-btn" onclick="goBackToHome()"></i>
+            <h2>📱 টেলিগ্রাম সেল</h2>
+            <i class="fas fa-history" onclick="showSellHistory('telegram')"></i>
+        </div>
+
+        <div class="price-card">
+            <i class="fab fa-telegram"></i>
+            <div class="price-title">প্রতি পিস মূল্য</div>
+            <div class="price-amount">৳ <span id="telegramPriceValue">১৫</span></div>
+            <div class="price-note">* মিনিমাম ১ পিস</div>
+        </div>
+
+        <!-- প্রোগ্রেস কার্ড -->
+        <div class="progress-card" id="telegramProgressCard">
+            <div class="progress-header">
+                <span class="progress-title">আপনার অগ্রগতি</span>
+                <span class="progress-count" id="telegramProgressCount">০/২০</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="telegramProgressBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-limit" id="telegramProgressText">০টি কাজ সম্পন্ন, ২০টি বাকি</div>
+        </div>
+
+        <!-- লিমিট ম্যাসেজ -->
+        <div id="telegramLimitMessage" class="limit-message" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="telegramLimitMessageText">আজকের মতো আপনার কাজের লিমিট শেষ। আগামীকাল আবার চেষ্টা করুন।</span>
+        </div>
+
+        <!-- এডমিন তথ্য কার্ড - রিয়েল-টাইম আপডেট হবে -->
+        <div class="admin-info-card">
+            <div class="card-title">
+                <i class="fas fa-shield-alt"></i>
+                <span>এডমিন প্রদত্ত তথ্য</span>
+                <span class="last-updated" id="telegramLastUpdated">
+                    <i class="fas fa-clock"></i>
+                    <span id="telegramUpdateTime">সর্বশেষ আপডেট: এখনই</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <div class="info-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">ফোন নাম্বার</div>
+                    <div class="info-value" id="telegramAdminPhone">+8801700000000</div>
+                </div>
+                <button class="copy-btn" onclick="copyText('telegramAdminPhone')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="info-row">
+                <div class="info-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">পাসওয়ার্ড</div>
+                    <div class="info-value" id="telegramAdminPassword">Telegram@2024</div>
+                </div>
+                <button class="copy-btn" onclick="copyText('telegramAdminPassword')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="tips-card">
+            <div class="tips-title">
+                <i class="fas fa-lightbulb"></i>
+                <span>টিপস</span>
+            </div>
+            <ul>
+                <li><i class="fas fa-check-circle"></i> সঠিক ফোন নাম্বার দিন</li>
+                <li><i class="fas fa-check-circle"></i> ইউজার আইডি সঠিকভাবে দিন</li>
+                <li><i class="fas fa-check-circle"></i> একদিনে ২০টি পর্যন্ত কাজ জমা দিতে পারবেন</li>
+            </ul>
+        </div>
+
+        <div class="form-section">
+            <div class="section-title">
+                <i class="fas fa-pencil-alt"></i>
+                <span>আপনার তথ্য দিন</span>
+            </div>
+            
+            <div class="input-group">
+                <label>আপনার ফোন নাম্বার</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="telegram-phone" placeholder="+8801XXXXXXXXX">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>ইউজার আইডি</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="telegram-userid" placeholder="@username">
+                </div>
+            </div>
+
+            <button class="submit-btn" id="telegramSubmitBtn" onclick="submitSellTask('telegram')">
+                <i class="fas fa-paper-plane"></i>
+                সাবমিট করুন
+            </button>
+        </div>
+
+        <div class="status-card">
+            <div class="status-header">
+                <i class="fas fa-calendar-check"></i>
+                <h3>আজকের কাজের অবস্থা</h3>
+            </div>
+            <div id="telegram-today-status"></div>
+        </div>
+    </div>
+
+    <!-- হোয়াটসঅ্যাপ সেল পেজ - রিয়েল-টাইম আপডেট সহ -->
+    <div id="whatsapp-sell-page" class="page sell-page">
+        <div class="app-header">
+            <i class="fas fa-arrow-left back-btn" onclick="goBackToHome()"></i>
+            <h2>💬 হোয়াটসঅ্যাপ সেল</h2>
+            <i class="fas fa-history" onclick="showSellHistory('whatsapp')"></i>
+        </div>
+
+        <div class="price-card">
+            <i class="fab fa-whatsapp"></i>
+            <div class="price-title">প্রতি পিস মূল্য</div>
+            <div class="price-amount">৳ <span id="whatsappPriceValue">১৫</span></div>
+            <div class="price-note">* মিনিমাম ১ পিস</div>
+        </div>
+
+        <!-- প্রোগ্রেস কার্ড -->
+        <div class="progress-card" id="whatsappProgressCard">
+            <div class="progress-header">
+                <span class="progress-title">আপনার অগ্রগতি</span>
+                <span class="progress-count" id="whatsappProgressCount">০/২০</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="whatsappProgressBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-limit" id="whatsappProgressText">০টি কাজ সম্পন্ন, ২০টি বাকি</div>
+        </div>
+
+        <!-- লিমিট ম্যাসেজ -->
+        <div id="whatsappLimitMessage" class="limit-message" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="whatsappLimitMessageText">আজকের মতো আপনার কাজের লিমিট শেষ। আগামীকাল আবার চেষ্টা করুন।</span>
+        </div>
+
+        <!-- এডমিন তথ্য কার্ড - রিয়েল-টাইম আপডেট হবে -->
+        <div class="admin-info-card">
+            <div class="card-title">
+                <i class="fas fa-shield-alt"></i>
+                <span>এডমিন প্রদত্ত তথ্য</span>
+                <span class="last-updated" id="whatsappLastUpdated">
+                    <i class="fas fa-clock"></i>
+                    <span id="whatsappUpdateTime">সর্বশেষ আপডেট: এখনই</span>
+                </span>
+            </div>
+            <div class="info-row">
+                <div class="info-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">ফোন নাম্বার</div>
+                    <div class="info-value" id="whatsappAdminPhone">+8801700000000</div>
+                </div>
+                <button class="copy-btn" onclick="copyText('whatsappAdminPhone')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+            <div class="info-row">
+                <div class="info-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <div class="info-content">
+                    <div class="info-label">পাসওয়ার্ড</div>
+                    <div class="info-value" id="whatsappAdminPassword">WhatsApp@2024</div>
+                </div>
+                <button class="copy-btn" onclick="copyText('whatsappAdminPassword')">
+                    <i class="fas fa-copy"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="tips-card">
+            <div class="tips-title">
+                <i class="fas fa-lightbulb"></i>
+                <span>টিপস</span>
+            </div>
+            <ul>
+                <li><i class="fas fa-check-circle"></i> সঠিক ফোন নাম্বার দিন</li>
+                <li><i class="fas fa-check-circle"></i> একদিনে ২০টি পর্যন্ত কাজ জমা দিতে পারবেন</li>
+                <li><i class="fas fa-check-circle"></i> সর্বোচ্চ ২০টি কাজ করার পর আজকের লিমিট শেষ</li>
+            </ul>
+        </div>
+
+        <div class="form-section">
+            <div class="section-title">
+                <i class="fas fa-pencil-alt"></i>
+                <span>আপনার তথ্য দিন</span>
+            </div>
+            
+            <div class="input-group">
+                <label>আপনার ফোন নাম্বার</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" id="whatsapp-phone" placeholder="+8801XXXXXXXXX">
+                </div>
+            </div>
+
+            <button class="submit-btn" id="whatsappSubmitBtn" onclick="submitSellTask('whatsapp')">
+                <i class="fas fa-paper-plane"></i>
+                সাবমিট করুন
+            </button>
+        </div>
+
+        <div class="status-card">
+            <div class="status-header">
+                <i class="fas fa-calendar-check"></i>
+                <h3>আজকের কাজের অবস্থা</h3>
+            </div>
+            <div id="whatsapp-today-status"></div>
+        </div>
+    </div>
+
+    <!-- ডেইলি বোনাস পেজ -->
+    <div id="daily-bonus-page" class="page">
+        <div class="app-header">
+            <i class="fas fa-arrow-left back-btn" onclick="goBackToHome()"></i>
+            <h2>🎁 ডেইলি বোনাস</h2>
+        </div>
+
+        <div class="wallet-balance" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+            <div>আজকের বোনাস</div>
+            <div class="balance-amount">৳ <span id="bonusAmountDisplay">৫০</span></div>
+        </div>
+
+        <div class="section-title">📋 আজকের কাজ সমূহ</div>
+        
+        <div class="info-box" id="task1">
+            <div style="display: flex; justify-content: space-between;">
+                <span><i class="fab fa-google"></i> জি মেইল সেল (<span id="task1Price">১০</span> টাকা)</span>
+                <span><i class="fas fa-check-circle" style="color: #4caf50;" id="task1Status"></i></span>
+            </div>
+            <button class="submit-btn" style="margin-top: 10px;" onclick="completeTask('gmail')">কাজ করুন 🚀</button>
+        </div>
+
+        <div class="info-box" id="task2">
+            <div style="display: flex; justify-content: space-between;">
+                <span><i class="fab fa-facebook"></i> ফেসবুক সেল (<span id="task2Price">১০</span> টাকা)</span>
+                <span><i class="fas fa-check-circle" style="color: #4caf50;" id="task2Status"></i></span>
+            </div>
+            <button class="submit-btn" style="margin-top: 10px;" onclick="completeTask('facebook')">কাজ করুন 🚀</button>
+        </div>
+
+        <div class="info-box" id="task3">
+            <div style="display: flex; justify-content: space-between;">
+                <span><i class="fab fa-telegram"></i> টেলিগ্রাম সেল (<span id="task3Price">১৫</span> টাকা)</span>
+                <span><i class="fas fa-check-circle" style="color: #4caf50;" id="task3Status"></i></span>
+            </div>
+            <button class="submit-btn" style="margin-top: 10px;" onclick="completeTask('telegram')">কাজ করুন 🚀</button>
+        </div>
+
+        <div class="info-box" id="task4">
+            <div style="display: flex; justify-content: space-between;">
+                <span><i class="fab fa-whatsapp"></i> হোয়াটসঅ্যাপ সেল (<span id="task4Price">১৫</span> টাকা)</span>
+                <span><i class="fas fa-check-circle" style="color: #4caf50;" id="task4Status"></i></span>
+            </div>
+            <button class="submit-btn" style="margin-top: 10px;" onclick="completeTask('whatsapp')">কাজ করুন 🚀</button>
+        </div>
+
+        <div class="success-box" id="bonusClaimSection" style="display: none;">
+            <p>🎉 অভিনন্দন! আপনি সব কাজ সম্পন্ন করেছেন।</p>
+            <button class="submit-btn" onclick="claimBonus()">বোনাস নিন (<span id="claimBonusAmount">৫০</span> টাকা) 🎁</button>
+        </div>
+    </div>
+
+    <!-- ওয়ালেট পেজ -->
+    <div id="wallet-page" class="page">
+        <div class="app-header">
+            <h2>💰 ওয়ালেট</h2>
+            <div>
+                <i class="fas fa-history withdraw-history-icon" onclick="showWithdrawHistory()"></i>
+                <i class="fas fa-wallet" style="margin-left: 10px;"></i>
+            </div>
+        </div>
+
+        <div class="wallet-balance">
+            <div>বর্তমান ব্যালেন্স</div>
+            <div class="balance-amount" id="walletBalance">৳ ০</div>
+            <button class="withdraw-btn" onclick="showWithdrawModal()">💸 টাকা উত্তলন</button>
+        </div>
+
+        <div class="section-title">📊 আয়ের বিবরণী</div>
+        <div class="info-box">
+            <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                <span>📧 জি মেইল সেল (<span id="gmailPrice2">১০</span> টাকা/পিস):</span>
+                <span id="gmailEarn">৳ ০</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                <span>📘 ফেসবুক সেল (<span id="facebookPrice2">১০</span> টাকা/পিস):</span>
+                <span id="facebookEarn">৳ ০</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                <span>📱 টেলিগ্রাম সেল (<span id="telegramPrice2">১৫</span> টাকা/পিস):</span>
+                <span id="telegramEarn">৳ ০</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                <span>💬 হোয়াটসঅ্যাপ সেল (<span id="whatsappPrice2">১৫</span> টাকা/পিস):</span>
+                <span id="whatsappEarn">৳ ০</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                <span>🎁 ডেইলি বোনাস:</span>
+                <span id="bonusEarn">৳ ০</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin: 5px 0; font-weight: bold; border-top: 1px solid #ddd; padding-top: 5px;">
+                <span>📈 মোট আয়:</span>
+                <span id="totalEarn">৳ ০</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- নেটওয়ার্ক পেজ -->
+    <div id="network-page" class="page">
+        <div class="app-header">
+            <h2>🌐 নেটওয়ার্ক</h2>
+            <i class="fas fa-users"></i>
+        </div>
+
+        <div class="network-stats">
+            <div class="stat-item">
+                <div class="stat-value" id="totalReferrals">০</div>
+                <div>মোট রেফারেল</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="activeReferrals">০</div>
+                <div>সক্রিয়</div>
+            </div>
+        </div>
+
+        <div class="section-title">👥 রেফার তালিকা</div>
+        <div id="referralList"></div>
+
+        <div class="section-title">💰 কমিশন তথ্য</div>
+        <div class="info-box">
+            <div style="display: flex; justify-content: space-between;">
+                <span>মোট কমিশন (২০ টাকা/রেফারেল):</span>
+                <span id="totalCommission">৳ ০</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- প্রোফাইল পেজ -->
+    <div id="profile-page" class="page">
+        <div class="profile-header">
+            <div class="profile-pic">
+                <i class="fas fa-user"></i>
+            </div>
+            <div>
+                <h3 id="profileName">-</h3>
+                <p id="profileEmail">-</p>
+            </div>
+        </div>
+
+        <div class="profile-menu">
+            <div class="profile-menu-item" onclick="editProfile()"><i class="fas fa-user-edit"></i> প্রোফাইল এডিট</div>
+            <div class="profile-menu-item" onclick="showHelpLine()"><i class="fas fa-headset"></i> হেল্প লাইন</div>
+            <div class="profile-menu-item" onclick="showNoticeModal()"><i class="fas fa-bell"></i> নোটিশ</div>
+            <div class="profile-menu-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> লগআউট</div>
+        </div>
+    </div>
+
+    <!-- নেভিগেশন বার -->
+    <div class="bottom-nav" id="bottomNav">
+        <div class="nav-item" onclick="switchPage('home')"><i class="fas fa-home"></i> হোম</div>
+        <div class="nav-item" onclick="switchPage('wallet')"><i class="fas fa-wallet"></i> ওয়ালেট</div>
+        <div class="nav-item" onclick="switchPage('network')"><i class="fas fa-network-wired"></i> নেটওয়ার্ক</div>
+        <div class="nav-item" onclick="switchPage('profile')"><i class="fas fa-user"></i> প্রোফাইল</div>
+    </div>
+
+    <!-- মডাল কন্টেইনার -->
+    <div id="modalContainer" class="modal">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <!-- কপি ফিডব্যাক -->
+    <div id="copyFeedback" class="copy-feedback">✅ কপি হয়েছে!</div>
+</div>
+
+<script>
+    // Firebase Configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyDUE-PK963IukO4fLbC-6Bur6GOylByJJ4",
+        authDomain: "aa-video-4044c.firebaseapp.com",
+        projectId: "aa-video-4044c",
+        storageBucket: "aa-video-4044c.firebasestorage.app",
+        messagingSenderId: "539530673361",
+        appId: "1:539530673361:web:21da87f56118b77ed799f0"
+    };
+
+    // Initialize Firebase
+    const app = firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const database = firebase.database();
+
+    // গ্লোবাল ভেরিয়েবল
+    let currentUser = null;
+    let sellHistory = [];
+    let withdrawHistory = [];
+    let adminSettings = {
+        gmail: { price: 10, email: 'gmail.sell@onlineproject.com', password: 'Gmail@2024' },
+        facebook: { price: 10, email: 'fb.sell@onlineproject.com', password: 'Facebook@2024' },
+        telegram: { price: 15, phone: '+8801700000000', password: 'Telegram@2024' },
+        whatsapp: { price: 15, phone: '+8801700000000', password: 'WhatsApp@2024' },
+        banner: '',
+        bonus: 50,
+        notice: '📢 বিকাশ উত্তলন চালু আছে\n📢 ন্যূনতম উত্তলন ১০০ টাকা\n📢 প্রতি রেফারেলে ২০ টাকা কমিশন',
+        helpline: {
+            fb: 'fb.me/onlineproject',
+            telegram: 't.me/onlineproject',
+            whatsapp: '01700-000000',
+            email: 'help@onlineproject.com'
+        }
+    };
+
+    // সর্বোচ্চ কাজের সীমা
+    const MAX_TASKS = 20;
+
+    // টেলিগ্রাম লিংক
+    const TELEGRAM_LINK = 'https://t.me/+-vr6SZq7lZFkNWE1';
+
+    // আপডেট টাইমস্ট্যাম্প
+    let lastUpdateTime = Date.now();
+
+    // টোস্ট মেসেজ ফাংশন
+    function showToast(message, type = 'info') {
+        const toast = document.getElementById('toastMessage');
+        toast.textContent = message;
+        toast.className = 'toast-message ' + type;
+        toast.style.display = 'block';
+        
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3000);
+    }
+
+    // আপডেট নোটিফিকেশন দেখান
+    function showUpdateNotification() {
+        const notification = document.getElementById('updateNotification');
+        notification.style.display = 'flex';
+        
+        setTimeout(() => {
+            notification.style.display = 'none';
+        }, 3000);
+    }
+
+    // লোডিং কন্ট্রোল
+    function showLoading() {
+        document.getElementById('loadingOverlay').classList.add('active');
+    }
+    
+    function hideLoading() {
+        document.getElementById('loadingOverlay').classList.remove('active');
+    }
+
+    // ইউজারের মোট ব্যালেন্স হিসাব করুন (আয় থেকে উত্তলন বাদ দিয়ে)
+    function calculateUserBalance(user) {
+        if (!user) return 0;
+        
+        // মোট আয় হিসাব করুন
+        const totalEarned = (user.gmailEarn || 0) + (user.facebookEarn || 0) + 
+                           (user.telegramEarn || 0) + (user.whatsappEarn || 0) + 
+                           (user.dailyBonus || 0) + (user.totalCommission || 0);
+        
+        // মোট উত্তলন হিসাব করুন
+        const totalWithdrawn = user.totalWithdrawn || 0;
+        
+        // বর্তমান ব্যালেন্স = মোট আয় - মোট উত্তলন
+        return totalEarned - totalWithdrawn;
+    }
+
+    // পেজ লোড হওয়ার সাথে সাথে
+    window.onload = function() {
+        showLoading();
+        
+        // এডমিন সেটিংস লোড করার জন্য রিয়েল-টাইম লিসেনার
+        const settingsRef = database.ref('settings');
+        settingsRef.on('value', (snapshot) => {
+            if (snapshot.exists()) {
+                const newSettings = snapshot.val();
+                
+                // চেক করুন আসলেই পরিবর্তন হয়েছে কিনা
+                if (JSON.stringify(adminSettings) !== JSON.stringify(newSettings)) {
+                    adminSettings = newSettings;
+                    console.log("Settings updated in real-time:", adminSettings);
+                    
+                    // আপডেট টাইমস্ট্যাম্প সেট করুন
+                    lastUpdateTime = Date.now();
+                    
+                    // ইউআই আপডেট করুন
+                    updateUISettings();
+                    
+                    // হাইলাইট ইফেক্ট দেখান
+                    highlightUpdatedFields();
+                    
+                    // নোটিফিকেশন দেখান
+                    showUpdateNotification();
+                    
+                    // টোস্ট মেসেজ
+                    showToast('এডমিন সেটিংস আপডেট হয়েছে', 'info');
+                }
+            }
+        });
+
+        // উত্তলন স্ট্যাটাস পরিবর্তনের জন্য লিসেনার
+        const withdrawalsRef = database.ref('withdrawals');
+        withdrawalsRef.on('child_changed', async (snapshot) => {
+            const updatedWithdraw = snapshot.val();
+            
+            // যদি currentUser এর উত্তলন আপডেট হয়
+            if (currentUser && updatedWithdraw.userId === currentUser.uid) {
+                console.log("Withdraw status changed:", updatedWithdraw);
+                
+                // ইউজার ডাটা রিলোড করুন
+                const userSnapshot = await database.ref('users/' + currentUser.uid).once('value');
+                if (userSnapshot.exists()) {
+                    currentUser = userSnapshot.val();
+                    currentUser.uid = auth.currentUser.uid;
+                    updateUI();
+                    
+                    // টোস্ট দেখান
+                    if (updatedWithdraw.status === 'approved') {
+                        showToast(`✅ আপনার ${updatedWithdraw.amount} টাকা উত্তলন সফল হয়েছে`, 'success');
+                    } else if (updatedWithdraw.status === 'rejected') {
+                        showToast(`❌ আপনার উত্তলন রিকুয়েস্ট বাতিল হয়েছে`, 'error');
+                    }
+                }
+            }
+        });
+        
+        // Firebase Auth state observer
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                console.log("User logged in:", user.email);
+                
+                // ইউজার ডাটা লোড করুন
+                const userRef = database.ref('users/' + user.uid);
+                const snapshot = await userRef.once('value');
+                
+                if (snapshot.exists()) {
+                    currentUser = snapshot.val();
+                    currentUser.uid = user.uid;
+                    
+                    // চেক করুন ইউজার ব্যান করা আছে কিনা
+                    if (currentUser.banned) {
+                        await auth.signOut();
+                        showToast('আপনার একাউন্ট ব্যান করা হয়েছে!', 'error');
+                        showSigninPage();
+                        hideLoading();
+                        return;
+                    }
+                    
+                    // সেল হিস্টোরি লোড করুন
+                    const sellHistoryRef = database.ref('sellHistory/' + user.uid);
+                    const sellSnapshot = await sellHistoryRef.once('value');
+                    if (sellSnapshot.exists()) {
+                        sellHistory = sellSnapshot.val() || [];
+                    } else {
+                        sellHistory = [];
+                    }
+                    
+                    // উইথড্র হিস্টোরি লোড করুন
+                    const withdrawHistoryRef = database.ref('withdrawals')
+                        .orderByChild('userId')
+                        .equalTo(user.uid);
+                    const withdrawSnapshot = await withdrawHistoryRef.once('value');
+                    withdrawHistory = [];
+                    withdrawSnapshot.forEach((childSnapshot) => {
+                        withdrawHistory.push({
+                            id: childSnapshot.key,
+                            ...childSnapshot.val()
+                        });
+                    });
+                    
+                    // হোম পেজ দেখান
+                    hideAllPages();
+                    document.getElementById('home-page').classList.add('active');
+                    document.getElementById('bottomNav').style.display = 'flex';
+                    
+                    // নেভিগেশন বার আপডেট
+                    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+                    document.querySelector('.nav-item[onclick="switchPage(\'home\')"]').classList.add('active');
+                    
+                    updateUI();
+                    showWelcomeNotice();
+                    updateBanner();
+                    updateAllProgressBars();
+                } else {
+                    console.log("User data not found");
+                    showSigninPage();
+                }
+            } else {
+                console.log("User not logged in");
+                currentUser = null;
+                showSigninPage();
+            }
+            hideLoading();
+        });
+    };
+
+    // আপডেট হওয়া ফিল্ড হাইলাইট করুন
+    function highlightUpdatedFields() {
+        const types = ['gmail', 'facebook', 'telegram', 'whatsapp'];
+        types.forEach(type => {
+            const rows = document.querySelectorAll(`#${type}-sell-page .info-row`);
+            rows.forEach(row => {
+                row.classList.add('updated');
+                setTimeout(() => {
+                    row.classList.remove('updated');
+                }, 1000);
+            });
+        });
+    }
+
+    // সব প্রোগ্রেস বার আপডেট
+    function updateAllProgressBars() {
+        if (!currentUser) return;
+        
+        const types = ['gmail', 'facebook', 'telegram', 'whatsapp'];
+        types.forEach(type => {
+            updateProgressBar(type);
+        });
+    }
+
+    // প্রোগ্রেস বার আপডেট
+    function updateProgressBar(type) {
+        const count = currentUser[type + 'Count'] || 0;
+        const percentage = (count / MAX_TASKS) * 100;
+        const remaining = MAX_TASKS - count;
+        
+        // প্রোগ্রেস বার আপডেট
+        const progressBar = document.getElementById(type + 'ProgressBar');
+        const progressCount = document.getElementById(type + 'ProgressCount');
+        const progressText = document.getElementById(type + 'ProgressText');
+        const limitMessage = document.getElementById(type + 'LimitMessage');
+        const submitBtn = document.getElementById(type + 'SubmitBtn');
+        
+        if (progressBar) progressBar.style.width = percentage + '%';
+        if (progressCount) progressCount.innerText = `${count}/${MAX_TASKS}`;
+        if (progressText) progressText.innerText = `${count}টি কাজ সম্পন্ন, ${remaining}টি বাকি`;
+        
+        // সীমা শেষ হলে মেসেজ দেখান এবং বাটন ডিজেবল করুন
+        if (count >= MAX_TASKS) {
+            if (limitMessage) {
+                limitMessage.style.display = 'flex';
+                const messageSpan = document.getElementById(type + 'LimitMessageText');
+                if (messageSpan) {
+                    messageSpan.innerText = 'আজকের মতো আপনার কাজের লিমিট শেষ। আগামীকাল আবার চেষ্টা করুন।';
+                }
+            }
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+                submitBtn.title = 'আজকের মতো আপনার কাজের লিমিট শেষ';
+            }
+            
+            // ফর্ম ইনপুট ডিজেবল
+            const inputs = document.querySelectorAll(`#${type}-sell-page input`);
+            inputs.forEach(input => {
+                input.disabled = true;
+                input.placeholder = 'আজকের লিমিট শেষ';
+            });
+        } else {
+            if (limitMessage) limitMessage.style.display = 'none';
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+                submitBtn.title = '';
+            }
+            
+            const inputs = document.querySelectorAll(`#${type}-sell-page input`);
+            inputs.forEach(input => {
+                input.disabled = false;
+            });
+        }
+    }
+
+    // ব্যানার আপডেট
+    function updateBanner() {
+        const bannerContainer = document.getElementById('bannerContainer');
+        if (!bannerContainer) return;
+        
+        if (adminSettings.banner && adminSettings.banner.trim() !== '') {
+            bannerContainer.style.backgroundImage = `url('${adminSettings.banner}')`;
+            bannerContainer.classList.remove('default-banner');
+            bannerContainer.innerHTML = '';
+        } else {
+            bannerContainer.style.backgroundImage = '';
+            bannerContainer.classList.add('default-banner');
+            bannerContainer.innerHTML = '<i class="fas fa-ad" style="font-size: 40px; margin-right: 10px;"></i> ব্যানার (এডমিন)';
+        }
+    }
+
+    // ব্যানার ক্লিক
+    function openBannerLink() {
+        if (adminSettings.banner && adminSettings.banner.trim() !== '') {
+            window.open(adminSettings.banner, '_blank');
+        }
+    }
+
+    // ইউআই সেটিংস আপডেট - এডমিন থেকে পরিবর্তন হলে
+    function updateUISettings() {
+        // আপডেট টাইম ফরম্যাট করুন
+        const updateTime = new Date(lastUpdateTime).toLocaleTimeString('bn-BD', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        
+        // প্রাইস আপডেট
+        document.getElementById('gmailPrice').innerText = `৳ ${adminSettings.gmail?.price || 10}`;
+        document.getElementById('facebookPrice').innerText = `৳ ${adminSettings.facebook?.price || 10}`;
+        document.getElementById('telegramPrice').innerText = `৳ ${adminSettings.telegram?.price || 15}`;
+        document.getElementById('whatsappPrice').innerText = `৳ ${adminSettings.whatsapp?.price || 15}`;
+        
+        document.getElementById('gmailPriceValue').innerText = adminSettings.gmail?.price || 10;
+        document.getElementById('facebookPriceValue').innerText = adminSettings.facebook?.price || 10;
+        document.getElementById('telegramPriceValue').innerText = adminSettings.telegram?.price || 15;
+        document.getElementById('whatsappPriceValue').innerText = adminSettings.whatsapp?.price || 15;
+        
+        document.getElementById('gmailPrice2').innerText = adminSettings.gmail?.price || 10;
+        document.getElementById('facebookPrice2').innerText = adminSettings.facebook?.price || 10;
+        document.getElementById('telegramPrice2').innerText = adminSettings.telegram?.price || 15;
+        document.getElementById('whatsappPrice2').innerText = adminSettings.whatsapp?.price || 15;
+        
+        // টাস্ক প্রাইস আপডেট
+        document.getElementById('task1Price').innerText = adminSettings.gmail?.price || 10;
+        document.getElementById('task2Price').innerText = adminSettings.facebook?.price || 10;
+        document.getElementById('task3Price').innerText = adminSettings.telegram?.price || 15;
+        document.getElementById('task4Price').innerText = adminSettings.whatsapp?.price || 15;
+        
+        // বোনাস আপডেট
+        document.getElementById('bonusAmountDisplay').innerText = adminSettings.bonus || 50;
+        document.getElementById('claimBonusAmount').innerText = adminSettings.bonus || 50;
+        
+        // এডমিন তথ্য আপডেট
+        if (adminSettings.adminInfo) {
+            if (adminSettings.adminInfo.gmail) {
+                document.getElementById('gmailAdminEmail').innerText = adminSettings.adminInfo.gmail.email || 'gmail.sell@onlineproject.com';
+                document.getElementById('gmailAdminPassword').innerText = adminSettings.adminInfo.gmail.password || 'Gmail@2024';
+                document.getElementById('gmailUpdateTime').innerText = `সর্বশেষ আপডেট: ${updateTime}`;
+            }
+            if (adminSettings.adminInfo.facebook) {
+                document.getElementById('facebookAdminEmail').innerText = adminSettings.adminInfo.facebook.email || 'fb.sell@onlineproject.com';
+                document.getElementById('facebookAdminPassword').innerText = adminSettings.adminInfo.facebook.password || 'Facebook@2024';
+                document.getElementById('facebookUpdateTime').innerText = `সর্বশেষ আপডেট: ${updateTime}`;
+            }
+            if (adminSettings.adminInfo.telegram) {
+                document.getElementById('telegramAdminPhone').innerText = adminSettings.adminInfo.telegram.phone || '+8801700000000';
+                document.getElementById('telegramAdminPassword').innerText = adminSettings.adminInfo.telegram.password || 'Telegram@2024';
+                document.getElementById('telegramUpdateTime').innerText = `সর্বশেষ আপডেট: ${updateTime}`;
+            }
+            if (adminSettings.adminInfo.whatsapp) {
+                document.getElementById('whatsappAdminPhone').innerText = adminSettings.adminInfo.whatsapp.phone || '+8801700000000';
+                document.getElementById('whatsappAdminPassword').innerText = adminSettings.adminInfo.whatsapp.password || 'WhatsApp@2024';
+                document.getElementById('whatsappUpdateTime').innerText = `সর্বশেষ আপডেট: ${updateTime}`;
+            }
+        } else {
+            // যদি adminInfo না থাকে, তাহলে সরাসরি settings থেকে নিন
+            document.getElementById('gmailAdminEmail').innerText = adminSettings.gmail?.email || 'gmail.sell@onlineproject.com';
+            document.getElementById('gmailAdminPassword').innerText = adminSettings.gmail?.password || 'Gmail@2024';
+            document.getElementById('facebookAdminEmail').innerText = adminSettings.facebook?.email || 'fb.sell@onlineproject.com';
+            document.getElementById('facebookAdminPassword').innerText = adminSettings.facebook?.password || 'Facebook@2024';
+            document.getElementById('telegramAdminPhone').innerText = adminSettings.telegram?.phone || '+8801700000000';
+            document.getElementById('telegramAdminPassword').innerText = adminSettings.telegram?.password || 'Telegram@2024';
+            document.getElementById('whatsappAdminPhone').innerText = adminSettings.whatsapp?.phone || '+8801700000000';
+            document.getElementById('whatsappAdminPassword').innerText = adminSettings.whatsapp?.password || 'WhatsApp@2024';
+        }
+        
+        updateBanner();
+        
+        if (currentUser) {
+            updateUI();
+            updateAllProgressBars();
+        }
+    }
+
+    function showSigninPage() {
+        hideAllPages();
+        document.getElementById('signin-page').classList.add('active');
+        document.getElementById('login-page').classList.remove('active');
+        document.getElementById('bottomNav').style.display = 'none';
+    }
+
+    function showLoginPage() {
+        hideAllPages();
+        document.getElementById('signin-page').classList.remove('active');
+        document.getElementById('login-page').classList.add('active');
+        document.getElementById('bottomNav').style.display = 'none';
+    }
+
+    function showHomePage() {
+        hideAllPages();
+        document.getElementById('home-page').classList.add('active');
+        document.getElementById('bottomNav').style.display = 'flex';
+        
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        document.querySelector('.nav-item[onclick="switchPage(\'home\')"]').classList.add('active');
+        
+        updateUI();
+        showWelcomeNotice();
+        updateBanner();
+        updateAllProgressBars();
+    }
+
+    function showWelcomeNotice() {
+        let notice = document.getElementById('welcomeNotice');
+        if (notice) notice.style.display = 'block';
+    }
+
+    function closeWelcomeNotice() {
+        let notice = document.getElementById('welcomeNotice');
+        if (notice) notice.style.display = 'none';
+    }
+
+    function joinTelegram() {
+        window.open(TELEGRAM_LINK, '_blank');
+    }
+
+    function hideAllPages() {
+        let pages = ['signin', 'login', 'home', 'wallet', 'network', 'profile', 'gmail-sell', 'facebook-sell', 'telegram-sell', 'whatsapp-sell', 'daily-bonus'];
+        pages.forEach(page => {
+            let el = document.getElementById(page + '-page');
+            if (el) el.classList.remove('active');
+        });
+    }
+
+    async function handleSignIn() {
+        let name = document.getElementById('signin-name').value.trim();
+        let email = document.getElementById('signin-email').value.trim();
+        let password = document.getElementById('signin-password').value.trim();
+        let referralCode = document.getElementById('signin-referral').value.trim();
+
+        if (!name || !email || !password) {
+            showToast('সব ফিল্ড পূরণ করুন', 'error');
+            return;
+        }
+
+        showLoading();
+
+        try {
+            const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+            const user = userCredential.user;
+
+            await user.updateProfile({
+                displayName: name
+            });
+
+            let newReferralCode = 'REF' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+            // রেফারেল বোনাস
+            if (referralCode) {
+                const referrerSnapshot = await database.ref('users')
+                    .orderByChild('referralCode')
+                    .equalTo(referralCode)
+                    .once('value');
+                
+                referrerSnapshot.forEach((childSnapshot) => {
+                    const referrerData = childSnapshot.val();
+                    const referrerId = childSnapshot.key;
+                    
+                    // রেফারার আপডেট
+                    database.ref('users/' + referrerId).update({
+                        referrals: (referrerData.referrals || 0) + 1,
+                        balance: (referrerData.balance || 0) + 20,
+                        totalCommission: (referrerData.totalCommission || 0) + 20
+                    });
+                    
+                    // রেফারেল লিস্ট আপডেট
+                    const referralListRef = database.ref('users/' + referrerId + '/referralList');
+                    referralListRef.push({
+                        name: name,
+                        email: email,
+                        date: new Date().toLocaleDateString('bn-BD'),
+                        userId: user.uid
+                    });
+                });
+            }
+
+            // নতুন ইউজারের ডাটা তৈরি
+            const userData = {
+                name: name,
+                email: email,
+                referralCode: newReferralCode,
+                referrals: 0,
+                totalCommission: 0,
+                gmailEarn: 0,
+                facebookEarn: 0,
+                telegramEarn: 0,
+                whatsappEarn: 0,
+                dailyBonus: 0,
+                gmailCount: 0,
+                facebookCount: 0,
+                telegramCount: 0,
+                whatsappCount: 0,
+                totalWithdrawn: 0, // মোট উত্তলন ট্র্যাক করার জন্য
+                completedTasks: {
+                    gmail: false,
+                    facebook: false,
+                    telegram: false,
+                    whatsapp: false
+                },
+                createdAt: Date.now(),
+                banned: false
+            };
+
+            // Firebase Realtime Database এ সংরক্ষণ
+            await database.ref('users/' + user.uid).set(userData);
+            
+            showToast('🎉 সাইন ইন সফল হয়েছে!', 'success');
+            
+        } catch (error) {
+            console.error('Signin error:', error);
+            
+            let errorMessage = 'সাইন ইন করতে সমস্যা হয়েছে: ';
+            if (error.code === 'auth/email-already-in-use') {
+                errorMessage += 'এই ইমেইল ইতিমধ্যে ব্যবহার করা হচ্ছে';
+            } else if (error.code === 'auth/weak-password') {
+                errorMessage += 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে';
+            } else if (error.code === 'auth/invalid-email') {
+                errorMessage += 'ইমেইল ঠিক নয়';
+            } else {
+                errorMessage += error.message;
+            }
+            
+            showToast(errorMessage, 'error');
+            hideLoading();
+        }
+    }
+
+    async function handleLogin() {
+        let email = document.getElementById('login-email').value.trim();
+        let password = document.getElementById('login-password').value.trim();
+
+        if (!email || !password) {
+            showToast('ইমেইল ও পাসওয়ার্ড দিন', 'error');
+            return;
+        }
+
+        showLoading();
+
+        try {
+            const userCredential = await auth.signInWithEmailAndPassword(email, password);
+            const user = userCredential.user;
+            
+            // ইউজার ডাটা লোড করুন
+            const userRef = database.ref('users/' + user.uid);
+            const snapshot = await userRef.once('value');
+            
+            if (snapshot.exists()) {
+                const userData = snapshot.val();
+                
+                // চেক করুন ইউজার ব্যান করা আছে কিনা
+                if (userData.banned) {
+                    await auth.signOut();
+                    showToast('আপনার একাউন্ট ব্যান করা হয়েছে!', 'error');
+                    hideLoading();
+                    return;
+                }
+            }
+            
+            showToast('✅ লগইন সফল হয়েছে!', 'success');
+        } catch (error) {
+            console.error('Login error:', error);
+            
+            let errorMessage = 'লগইন করতে সমস্যা হয়েছে: ';
+            if (error.code === 'auth/user-not-found') {
+                errorMessage += 'এই ইমেইলে কোনো একাউন্ট নেই';
+            } else if (error.code === 'auth/wrong-password') {
+                errorMessage += 'ভুল পাসওয়ার্ড';
+            } else if (error.code === 'auth/invalid-email') {
+                errorMessage += 'ইমেইল ঠিক নয়';
+            } else if (error.code === 'auth/too-many-requests') {
+                errorMessage += 'অনেকবার চেষ্টা করেছেন, পরে আবার চেষ্টা করুন';
+            } else {
+                errorMessage += error.message;
+            }
+            
+            showToast(errorMessage, 'error');
+            hideLoading();
+        }
+    }
+
+    async function switchPage(page) {
+        if (!currentUser) {
+            showToast('আপনাকে লগইন করতে হবে', 'error');
+            showLoginPage();
+            return;
+        }
+
+        hideAllPages();
+        document.getElementById(page + '-page').classList.add('active');
+        
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        event.target.closest('.nav-item').classList.add('active');
+        
+        // Realtime Database থেকে সর্বশেষ ডাটা লোড
+        const snapshot = await database.ref('users/' + currentUser.uid).once('value');
+        if (snapshot.exists()) {
+            currentUser = snapshot.val();
+            currentUser.uid = auth.currentUser.uid;
+            updateUI();
+            updateAllProgressBars();
+        }
+    }
+
+    function goBackToHome() {
+        hideAllPages();
+        document.getElementById('home-page').classList.add('active');
+        
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        document.querySelector('.nav-item[onclick="switchPage(\'home\')"]').classList.add('active');
+        
+        showWelcomeNotice();
+        updateBanner();
+        updateAllProgressBars();
+    }
+
+    function showGmailSellPage() {
+        hideAllPages();
+        document.getElementById('gmail-sell-page').classList.add('active');
+        updateTodayStatus('gmail');
+        updateProgressBar('gmail');
+    }
+
+    function showFacebookSellPage() {
+        hideAllPages();
+        document.getElementById('facebook-sell-page').classList.add('active');
+        updateTodayStatus('facebook');
+        updateProgressBar('facebook');
+    }
+
+    function showTelegramSellPage() {
+        hideAllPages();
+        document.getElementById('telegram-sell-page').classList.add('active');
+        updateTodayStatus('telegram');
+        updateProgressBar('telegram');
+    }
+
+    function showWhatsappSellPage() {
+        hideAllPages();
+        document.getElementById('whatsapp-sell-page').classList.add('active');
+        updateTodayStatus('whatsapp');
+        updateProgressBar('whatsapp');
+    }
+
+    function showDailyBonusPage() {
+        hideAllPages();
+        document.getElementById('daily-bonus-page').classList.add('active');
+        updateDailyBonusStatus();
+    }
+
+    function updateUI() {
+        if (!currentUser) return;
+
+        document.getElementById('profileName').innerText = currentUser.name || '-';
+        document.getElementById('profileEmail').innerText = currentUser.email || '-';
+        document.getElementById('referralCodeDisplay').innerText = currentUser.referralCode || 'N/A';
+
+        // মোট আয় হিসাব করুন
+        let totalEarned = (currentUser.gmailEarn || 0) + (currentUser.facebookEarn || 0) + 
+                         (currentUser.telegramEarn || 0) + (currentUser.whatsappEarn || 0) + 
+                         (currentUser.dailyBonus || 0) + (currentUser.totalCommission || 0);
+        
+        // মোট উত্তলন হিসাব করুন
+        let totalWithdrawn = currentUser.totalWithdrawn || 0;
+        
+        // বর্তমান ব্যালেন্স = মোট আয় - মোট উত্তলন
+        let currentBalance = totalEarned - totalWithdrawn;
+        
+        document.getElementById('walletBalance').innerText = `৳ ${currentBalance}`;
+        document.getElementById('gmailEarn').innerText = `৳ ${currentUser.gmailEarn || 0}`;
+        document.getElementById('facebookEarn').innerText = `৳ ${currentUser.facebookEarn || 0}`;
+        document.getElementById('telegramEarn').innerText = `৳ ${currentUser.telegramEarn || 0}`;
+        document.getElementById('whatsappEarn').innerText = `৳ ${currentUser.whatsappEarn || 0}`;
+        document.getElementById('bonusEarn').innerText = `৳ ${currentUser.dailyBonus || 0}`;
+        document.getElementById('totalEarn').innerText = `৳ ${totalEarned}`;
+
+        document.getElementById('totalReferrals').innerText = currentUser.referrals || 0;
+        document.getElementById('activeReferrals').innerText = currentUser.referrals || 0;
+        document.getElementById('totalCommission').innerText = `৳ ${currentUser.totalCommission || 0}`;
+
+        updateDailyBonusStatus();
+        updateAllProgressBars();
+    }
+
+    function updateDailyBonusStatus() {
+        if (!currentUser || !currentUser.completedTasks) return;
+        
+        let completed = 0;
+        if (currentUser.completedTasks.gmail) completed++;
+        if (currentUser.completedTasks.facebook) completed++;
+        if (currentUser.completedTasks.telegram) completed++;
+        if (currentUser.completedTasks.whatsapp) completed++;
+        
+        let progress = Math.round((completed / 4) * 100);
+        document.getElementById('dailyBonusProgress').innerText = progress + '% সম্পন্ন';
+        
+        document.getElementById('task1Status').style.opacity = currentUser.completedTasks.gmail ? '1' : '0.3';
+        document.getElementById('task2Status').style.opacity = currentUser.completedTasks.facebook ? '1' : '0.3';
+        document.getElementById('task3Status').style.opacity = currentUser.completedTasks.telegram ? '1' : '0.3';
+        document.getElementById('task4Status').style.opacity = currentUser.completedTasks.whatsapp ? '1' : '0.3';
+        
+        if (completed === 4) {
+            document.getElementById('bonusClaimSection').style.display = 'block';
+        } else {
+            document.getElementById('bonusClaimSection').style.display = 'none';
+        }
+    }
+
+    function updateTodayStatus(type) {
+        let today = new Date().toLocaleDateString('bn-BD');
+        
+        const todayTask = sellHistory.filter(task => 
+            task.type === type && task.date === today
+        );
+        
+        let statusDiv = document.getElementById(type + '-today-status');
+        
+        // আজকের মোট সাবমিট কাউন্ট দেখান
+        const todayCount = todayTask.length;
+        const currentCount = currentUser[type + 'Count'] || 0;
+        const remainingCount = MAX_TASKS - currentCount;
+        
+        if (todayCount > 0) {
+            let statusHtml = '';
+            
+            // স্ট্যাটাস দেখান
+            todayTask.forEach(task => {
+                if (task.status === 'approved') {
+                    statusHtml += '<div class="status-badge success" style="margin-bottom: 5px;"><i class="fas fa-check-circle"></i> একটি কাজ সফল হয়েছে</div>';
+                } else if (task.status === 'rejected') {
+                    statusHtml += '<div class="status-badge pending" style="margin-bottom: 5px;"><i class="fas fa-times-circle"></i> একটি কাজ বাতিল হয়েছে</div>';
+                } else {
+                    statusHtml += '<div class="status-badge pending" style="margin-bottom: 5px;"><i class="fas fa-clock"></i> একটি কাজ পেন্ডিং আছে</div>';
+                }
+            });
+            
+            // কাউন্ট তথ্য যোগ করুন
+            statusHtml += `<div class="info-box" style="margin-top: 10px; padding: 8px; font-size: 13px;">
+                <i class="fas fa-info-circle"></i> আজকে ${todayCount}টি কাজ জমা দিয়েছেন, আরও ${remainingCount}টি কাজ বাকি
+            </div>`;
+            
+            statusDiv.innerHTML = statusHtml;
+        } else {
+            statusDiv.innerHTML = `<div class="status-badge info"><i class="fas fa-info-circle"></i> আজ কোন কাজ submit করেননি (আরও ${remainingCount}টি কাজ করতে পারবেন)</div>`;
+        }
+    }
+
+    async function submitSellTask(type) {
+        if (!currentUser) {
+            showToast('আপনাকে লগইন করতে হবে', 'error');
+            return;
+        }
+
+        // কাজের সীমা চেক - প্রতিদিন ২০টি করে
+        const currentCount = currentUser[type + 'Count'] || 0;
+        if (currentCount >= MAX_TASKS) {
+            showToast(`আজকের মতো আপনার কাজের লিমিট শেষ। আগামীকাল আবার চেষ্টা করুন।`, 'error');
+            
+            // লিমিট মেসেজ দেখান
+            const limitMessage = document.getElementById(type + 'LimitMessage');
+            if (limitMessage) {
+                limitMessage.style.display = 'flex';
+                const messageSpan = document.getElementById(type + 'LimitMessageText');
+                if (messageSpan) {
+                    messageSpan.innerText = 'আজকের মতো আপনার কাজের লিমিট শেষ। আগামীকাল আবার চেষ্টা করুন।';
+                }
+            }
+            return;
+        }
+
+        let data = {};
+        let price = 10;
+        
+        switch(type) {
+            case 'gmail':
+                data.email = document.getElementById('gmail-email')?.value;
+                data.password = document.getElementById('gmail-password')?.value;
+                if (!data.email || !data.password) {
+                    showToast('সব তথ্য দিন', 'error');
+                    return;
+                }
+                price = parseInt(document.getElementById('gmailPriceValue').innerText) || 10;
+                break;
+            case 'facebook':
+                data.email = document.getElementById('facebook-email')?.value;
+                data.password = document.getElementById('facebook-password')?.value;
+                if (!data.email || !data.password) {
+                    showToast('সব তথ্য দিন', 'error');
+                    return;
+                }
+                price = parseInt(document.getElementById('facebookPriceValue').innerText) || 10;
+                break;
+            case 'telegram':
+                data.phone = document.getElementById('telegram-phone')?.value;
+                data.userid = document.getElementById('telegram-userid')?.value;
+                if (!data.phone || !data.userid) {
+                    showToast('সব তথ্য দিন', 'error');
+                    return;
+                }
+                price = parseInt(document.getElementById('telegramPriceValue').innerText) || 15;
+                break;
+            case 'whatsapp':
+                data.phone = document.getElementById('whatsapp-phone')?.value;
+                if (!data.phone) {
+                    showToast('ফোন নাম্বার দিন', 'error');
+                    return;
+                }
+                price = parseInt(document.getElementById('whatsappPriceValue').innerText) || 15;
+                break;
+        }
+
+        let today = new Date().toLocaleDateString('bn-BD');
+        
+        // আজকের সাবমিট সংখ্যা হিসাব করুন
+        const todayTasks = sellHistory.filter(task => task.type === type && task.date === today);
+        const todaySubmitCount = todayTasks.length;
+        
+        // চেক করুন আজকে সর্বোচ্চ ২০টির বেশি জমা দেওয়া যাবে কিনা
+        if (todaySubmitCount >= MAX_TASKS) {
+            showToast(`আজকে আপনি সর্বোচ্চ ${MAX_TASKS}টি কাজ জমা দিতে পারবেন`, 'error');
+            return;
+        }
+        
+        const taskData = {
+            type: type,
+            date: today,
+            status: 'pending',
+            data: data,
+            price: price,
+            timestamp: Date.now()
+        };
+        
+        sellHistory.push(taskData);
+        
+        showLoading();
+        
+        try {
+            // Firebase এ সংরক্ষণ
+            await database.ref('sellHistory/' + currentUser.uid).set(sellHistory);
+            
+            showToast(`✅ আপনার কাজ জমা হয়েছে। আজকে আপনি ${todaySubmitCount + 1}টি কাজ জমা দিয়েছেন।`, 'success');
+            
+            // পেজ রিফ্রেশ করুন
+            updateTodayStatus(type);
+            updateProgressBar(type);
+            
+            // ফর্ম খালি করা
+            switch(type) {
+                case 'gmail':
+                    document.getElementById('gmail-email').value = '';
+                    document.getElementById('gmail-password').value = '';
+                    break;
+                case 'facebook':
+                    document.getElementById('facebook-email').value = '';
+                    document.getElementById('facebook-password').value = '';
+                    break;
+                case 'telegram':
+                    document.getElementById('telegram-phone').value = '';
+                    document.getElementById('telegram-userid').value = '';
+                    break;
+                case 'whatsapp':
+                    document.getElementById('whatsapp-phone').value = '';
+                    break;
+            }
+            
+        } catch (error) {
+            console.error('Task submit error:', error);
+            showToast('কাজ জমা দিতে সমস্যা হয়েছে: ' + error.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    function showSellHistory(type) {
+        const typeTasks = sellHistory.filter(task => task.type === type).reverse();
+        const typeName = {
+            gmail: 'জি মেইল',
+            facebook: 'ফেসবুক',
+            telegram: 'টেলিগ্রাম',
+            whatsapp: 'হোয়াটসঅ্যাপ'
+        }[type];
+        
+        let html = `<div class="modal-header"><h3>📋 ${typeName} সেল হিস্টোরি</h3><span class="close-btn" onclick="closeModal()">&times;</span></div>`;
+        
+        if (typeTasks.length === 0) {
+            html += '<p style="text-align: center; padding: 20px;">কোনো ইতিহাস নেই</p>';
+        } else {
+            // গ্রুপ বাই ডেট
+            const groupedByDate = {};
+            typeTasks.forEach(task => {
+                if (!groupedByDate[task.date]) {
+                    groupedByDate[task.date] = [];
+                }
+                groupedByDate[task.date].push(task);
+            });
+            
+            for (let date in groupedByDate) {
+                const dailyTasks = groupedByDate[date];
+                const approvedCount = dailyTasks.filter(t => t.status === 'approved').length;
+                const pendingCount = dailyTasks.filter(t => t.status === 'pending').length;
+                const rejectedCount = dailyTasks.filter(t => t.status === 'rejected').length;
+                
+                html += `<div style="margin-bottom: 15px; background: #f8f9ff; padding: 10px; border-radius: 10px;">
+                    <div style="font-weight: bold; margin-bottom: 8px; color: #667eea;">📅 ${date} (${dailyTasks.length}টি কাজ)</div>
+                    <div style="display: flex; gap: 10px; margin-bottom: 5px;">
+                        <span style="color: #28a745;"><i class="fas fa-check-circle"></i> সফল: ${approvedCount}</span>
+                        <span style="color: #ff9800;"><i class="fas fa-clock"></i> পেন্ডিং: ${pendingCount}</span>
+                        <span style="color: #dc3545;"><i class="fas fa-times-circle"></i> বাতিল: ${rejectedCount}</span>
+                    </div>
+                </div>`;
+            }
+        }
+        
+        showModal(html);
+    }
+
+    function showWithdrawHistory() {
+        let html = `<div class="modal-header"><h3>📋 উত্তলন হিস্টোরি</h3><span class="close-btn" onclick="closeModal()">&times;</span></div>`;
+        
+        if (withdrawHistory.length === 0) {
+            html += '<p style="text-align: center; padding: 20px;">কোনো উত্তলনের ইতিহাস নেই</p>';
+        } else {
+            withdrawHistory.reverse().forEach(item => {
+                let statusClass = 'pending-box';
+                let statusText = '⏳ পেন্ডিং';
+                let statusIcon = 'fas fa-clock';
+                
+                if (item.status === 'approved') {
+                    statusClass = 'success-box';
+                    statusText = '✅ সফল';
+                    statusIcon = 'fas fa-check-circle';
+                } else if (item.status === 'rejected') {
+                    statusClass = 'pending-box';
+                    statusText = '❌ বাতিল';
+                    statusIcon = 'fas fa-times-circle';
+                }
+                
+                html += `<div class="${statusClass}">
+                    <div style="display: flex; justify-content: space-between;">
+                        <div><strong>📅 তারিখ:</strong> ${new Date(item.createdAt).toLocaleDateString('bn-BD')}</div>
+                        <div><strong>💰 পরিমাণ:</strong> ৳${item.amount}</div>
+                    </div>
+                    <div><strong>📞 বিকাশ:</strong> ${item.number}</div>
+                    <div><strong>📊 অবস্থা:</strong> <span style="color: ${item.status === 'approved' ? '#28a745' : '#ff9800'}"><i class="${statusIcon}"></i> ${statusText}</span></div>
+                </div>`;
+            });
+        }
+        
+        showModal(html);
+    }
+
+    function completeTask(type) {
+        if (!currentUser) {
+            showToast('আপনাকে লগইন করতে হবে', 'error');
+            return;
+        }
+        
+        if (currentUser.completedTasks && currentUser.completedTasks[type]) {
+            showToast('আপনি এই কাজ ইতিমধ্যে সম্পন্ন করেছেন!', 'error');
+        } else {
+            switch(type) {
+                case 'gmail': showGmailSellPage(); break;
+                case 'facebook': showFacebookSellPage(); break;
+                case 'telegram': showTelegramSellPage(); break;
+                case 'whatsapp': showWhatsappSellPage(); break;
+            }
+        }
+    }
+
+    async function claimBonus() {
+        if (!currentUser) return;
+        
+        if (currentUser.completedTasks && currentUser.completedTasks.gmail && 
+            currentUser.completedTasks.facebook && currentUser.completedTasks.telegram && 
+            currentUser.completedTasks.whatsapp) {
+            
+            showLoading();
+            
+            try {
+                const bonusAmount = adminSettings.bonus || 50;
+                
+                await database.ref('users/' + currentUser.uid).update({
+                    dailyBonus: (currentUser.dailyBonus || 0) + bonusAmount,
+                    completedTasks: {
+                        gmail: false,
+                        facebook: false,
+                        telegram: false,
+                        whatsapp: false
+                    }
+                });
+                
+                currentUser.dailyBonus = (currentUser.dailyBonus || 0) + bonusAmount;
+                currentUser.completedTasks = {
+                    gmail: false,
+                    facebook: false,
+                    telegram: false,
+                    whatsapp: false
+                };
+                
+                showToast(`🎉 অভিনন্দন! আপনি ${bonusAmount} টাকা বোনাস পেয়েছেন!`, 'success');
+                updateUI();
+                goBackToHome();
+            } catch (error) {
+                console.error('Claim bonus error:', error);
+                showToast('বোনাস ক্লেইম করতে সমস্যা হয়েছে: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        } else {
+            showToast('সব কাজ সম্পন্ন করে তারপর বোনাস নিন!', 'error');
+        }
+    }
+
+    function copyReferral() {
+        if (!currentUser) return;
+        
+        let code = currentUser.referralCode;
+        navigator.clipboard.writeText(code).then(() => {
+            let feedback = document.getElementById('copyFeedback');
+            feedback.style.display = 'block';
+            setTimeout(() => {
+                feedback.style.display = 'none';
+            }, 2000);
+        }).catch(() => {
+            showToast('কোড: ' + code, 'info');
+        });
+    }
+
+    function copyText(elementId) {
+        let text = document.getElementById(elementId).innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            let feedback = document.getElementById('copyFeedback');
+            feedback.style.display = 'block';
+            setTimeout(() => {
+                feedback.style.display = 'none';
+            }, 2000);
+        }).catch(() => {
+            showToast('টেক্সট: ' + text, 'info');
+        });
+    }
+
+    async function showLeaderboard() {
+        showLoading();
+        try {
+            const usersSnapshot = await database.ref('users')
+                .orderByChild('gmailEarn')
+                .limitToLast(10)
+                .once('value');
+            
+            let html = `
+                <div class="modal-header"><h3>🏆 লিডারশিপ বোর্ড</h3><span class="close-btn" onclick="closeModal()">&times;</span></div>
+            `;
+            
+            let users = [];
+            usersSnapshot.forEach((childSnapshot) => {
+                users.push({
+                    id: childSnapshot.key,
+                    ...childSnapshot.val()
+                });
+            });
+            
+            // মোট আয় অনুযায়ী সাজান
+            users.sort((a, b) => {
+                let aTotal = (a.gmailEarn || 0) + (a.facebookEarn || 0) + (a.telegramEarn || 0) + (a.whatsappEarn || 0) + (a.dailyBonus || 0);
+                let bTotal = (b.gmailEarn || 0) + (b.facebookEarn || 0) + (b.telegramEarn || 0) + (b.whatsappEarn || 0) + (b.dailyBonus || 0);
+                return bTotal - aTotal;
+            });
+            
+            if (users.length === 0) {
+                html += '<div class="info-box">কোনো ইউজার নেই</div>';
+            } else {
+                let rank = 1;
+                users.slice(0, 10).forEach(user => {
+                    let totalEarned = (user.gmailEarn || 0) + (user.facebookEarn || 0) + (user.telegramEarn || 0) + (user.whatsappEarn || 0) + (user.dailyBonus || 0);
+                    let medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '📌';
+                    html += `<div class="info-box">${medal} ${rank}. ${user.name} - ৳ ${totalEarned}</div>`;
+                    rank++;
+                });
+            }
+            
+            showModal(html);
+        } catch (error) {
+            console.error('Leaderboard error:', error);
+            showToast('লিডারশিপ লোড করতে সমস্যা হয়েছে: ' + error.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    function showWithdrawModal() {
+        if (!currentUser) return;
+        
+        let totalEarned = (currentUser.gmailEarn || 0) + (currentUser.facebookEarn || 0) + 
+                         (currentUser.telegramEarn || 0) + (currentUser.whatsappEarn || 0) + 
+                         (currentUser.dailyBonus || 0) + (currentUser.totalCommission || 0);
+        
+        let totalWithdrawn = currentUser.totalWithdrawn || 0;
+        let currentBalance = totalEarned - totalWithdrawn;
+        
+        let html = `
+            <div class="modal-header"><h3>💸 টাকা উত্তলন</h3><span class="close-btn" onclick="closeModal()">&times;</span></div>
+            <p>মোট আয়: ৳ ${totalEarned}</p>
+            <p>মোট উত্তলন: ৳ ${totalWithdrawn}</p>
+            <p><strong>বর্তমান ব্যালেন্স: ৳ ${currentBalance}</strong></p>
+            <input class="task-input" id="withdrawNumber" placeholder="📱 বিকাশ নাম্বার">
+            <input class="task-input" id="withdrawAmount" placeholder="💰 পরিমাণ" type="number" min="100" max="${currentBalance}">
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i> ন্যূনতম উত্তলন ১০০ টাকা। উত্তলন সফল হলে আপনার ব্যালেন্স থেকে টাকা কেটে নেওয়া হবে।
+            </div>
+            <button class="submit-btn" onclick="requestWithdraw()">📤 রিকুয়েস্ট পাঠান</button>
+        `;
+        showModal(html);
+    }
+
+    async function requestWithdraw() {
+        if (!currentUser) return;
+        
+        let number = document.getElementById('withdrawNumber')?.value;
+        let amount = parseFloat(document.getElementById('withdrawAmount')?.value);
+        
+        let totalEarned = (currentUser.gmailEarn || 0) + (currentUser.facebookEarn || 0) + 
+                         (currentUser.telegramEarn || 0) + (currentUser.whatsappEarn || 0) + 
+                         (currentUser.dailyBonus || 0) + (currentUser.totalCommission || 0);
+        
+        let totalWithdrawn = currentUser.totalWithdrawn || 0;
+        let currentBalance = totalEarned - totalWithdrawn;
+        
+        if (!number || !amount) {
+            showToast('সব তথ্য দিন', 'error');
+            return;
+        }
+        
+        if (amount > currentBalance) {
+            showToast('পর্যাপ্ত ব্যালেন্স নেই!', 'error');
+            return;
+        }
+        
+        if (amount < 100) {
+            showToast('সর্বনিম্ন উত্তলন ১০০ টাকা', 'error');
+            return;
+        }
+        
+        showLoading();
+        
+        try {
+            // উত্তলন রিকোয়েস্ট সংরক্ষণ (স্ট্যাটাস পেন্ডিং)
+            const withdrawData = {
+                userId: currentUser.uid,
+                userName: currentUser.name,
+                userEmail: currentUser.email,
+                number: number,
+                amount: amount,
+                status: 'pending',
+                createdAt: Date.now()
+            };
+            
+            const newWithdrawRef = await database.ref('withdrawals').push(withdrawData);
+            
+            withdrawHistory.push({
+                id: newWithdrawRef.key,
+                ...withdrawData
+            });
+            
+            showToast('✅ উত্তলন রিকুয়েস্ট পাঠানো হয়েছে। এডমিন অ্যাপ্রুভ করলে টাকা কেটে নেওয়া হবে।', 'success');
+            closeModal();
+        } catch (error) {
+            console.error('Withdraw request error:', error);
+            showToast('উত্তলন রিকুয়েস্ট পাঠাতে সমস্যা হয়েছে: ' + error.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    async function showNoticeModal() {
+        let html = `
+            <div class="modal-header"><h3>📢 নোটিশ</h3><span class="close-btn" onclick="closeModal()">&times;</span></div>
+            <div class="info-box">${adminSettings.notice || 'কোনো নোটিশ নেই'}</div>
+        `;
+        showModal(html);
+    }
+
+    function showHelpLine() {
+        let html = `
+            <div class="modal-header"><h3>🆘 হেল্প লাইন</h3><span class="close-btn" onclick="closeModal()">&times;</span></div>
+            <div class="info-box"><i class="fab fa-facebook"></i> ${adminSettings.helpline?.fb || 'fb.me/onlineproject'}</div>
+            <div class="info-box"><i class="fab fa-telegram"></i> ${adminSettings.helpline?.telegram || 't.me/onlineproject'}</div>
+            <div class="info-box"><i class="fab fa-whatsapp"></i> ${adminSettings.helpline?.whatsapp || '01700-000000'}</div>
+            <div class="info-box"><i class="fas fa-envelope"></i> ${adminSettings.helpline?.email || 'help@onlineproject.com'}</div>
+        `;
+        showModal(html);
+    }
+
+    function editProfile() {
+        if (!currentUser) return;
+        
+        let html = `
+            <div class="modal-header"><h3>✏️ প্রোফাইল এডিট</h3><span class="close-btn" onclick="closeModal()">&times;</span></div>
+            <input class="task-input" id="editName" value="${currentUser.name || ''}">
+            <input class="task-input" id="editEmail" value="${currentUser.email || ''}" disabled>
+            <button class="submit-btn" onclick="saveProfile()">💾 সেভ করুন</button>
+        `;
+        showModal(html);
+    }
+
+    async function saveProfile() {
+        if (!currentUser) return;
+        
+        let name = document.getElementById('editName').value;
+        
+        if (name) {
+            showLoading();
+            try {
+                await database.ref('users/' + currentUser.uid).update({
+                    name: name
+                });
+                
+                const user = auth.currentUser;
+                if (user) {
+                    await user.updateProfile({
+                        displayName: name
+                    });
+                }
+                
+                currentUser.name = name;
+                updateUI();
+                closeModal();
+                showToast('✅ প্রোফাইল আপডেট হয়েছে', 'success');
+            } catch (error) {
+                console.error('Profile update error:', error);
+                showToast('প্রোফাইল আপডেট করতে সমস্যা হয়েছে: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+    }
+
+    function showModal(content) {
+        document.getElementById('modalContent').innerHTML = content;
+        document.getElementById('modalContainer').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('modalContainer').classList.remove('active');
+    }
+
+    async function logout() {
+        showLoading();
+        try {
+            await auth.signOut();
+            currentUser = null;
+            sellHistory = [];
+            withdrawHistory = [];
+            showSigninPage();
+        } catch (error) {
+            console.error('Logout error:', error);
+            showToast('লগআউট করতে সমস্যা হয়েছে: ' + error.message, 'error');
+        } finally {
+            hideLoading();
+        }
+    }
+
+    document.getElementById('modalContainer').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+</script>
+</body>
+</html>
