@@ -1172,7 +1172,7 @@
                     <span>স্বাগতম প্রিয় ইউজার!</span>
                     <span>❤️</span>
                 </h3>
-                <p>আমাদের সাইটে কাজ করার জন্য আপনাকে ধন্যবাদ। পেমেন্ট সমস্যা বা যে কোনো প্রয়োজনে আমাদের টেলিগ্রাম গ্রুপে যুক্ত হোন।</p>
+                <p>আমাদের সাইটে কাজ করার জন্য আপনাকে ধন্যবাদ। পেমেন্ট সমস্যা বা যে কোনো প্রয়োজনে আমাদের টেলিগ্রাম চ্যানেলে যুক্ত হোন।</p>
                 <div class="notice-buttons">
                     <button class="notice-btn telegram-btn" onclick="joinTelegram()">
                         <i class="fab fa-telegram"></i> টেলিগ্রামে যুক্ত হন
@@ -1799,6 +1799,10 @@
                 <span>🎁 ডেইলি বোনাস:</span>
                 <span id="bonusEarn">৳ ০</span>
             </div>
+            <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                <span>➕ ম্যানুয়ালি যোগ:</span>
+                <span id="manualAdded">৳ ০</span>
+            </div>
             <div style="display: flex; justify-content: space-between; margin: 5px 0; font-weight: bold; border-top: 1px solid #ddd; padding-top: 5px;">
                 <span>📈 মোট আয়:</span>
                 <span id="totalEarn">৳ ০</span>
@@ -1912,8 +1916,8 @@
     // সর্বোচ্চ কাজের সীমা
     const MAX_TASKS = 20;
 
-    // টেলিগ্রাম লিংক
-    const TELEGRAM_LINK = 'https://t.me/+-vr6SZq7lZFkNWE1';
+    // টেলিগ্রাম লিংক - আপডেট করা হয়েছে
+    const TELEGRAM_LINK = 'https://t.me/onlineprojectbd78';
 
     // আপডেট টাইমস্ট্যাম্প
     let lastUpdateTime = Date.now();
@@ -1949,20 +1953,23 @@
         document.getElementById('loadingOverlay').classList.remove('active');
     }
 
-    // ইউজারের মোট ব্যালেন্স হিসাব করুন (আয় থেকে উত্তলন বাদ দিয়ে)
+    // ইউজারের মোট ব্যালেন্স হিসাব করুন (আয় + ম্যানুয়ালি যোগ - উত্তলন)
     function calculateUserBalance(user) {
         if (!user) return 0;
         
-        // মোট আয় হিসাব করুন
+        // মোট আয় হিসাব করুন (কাজ + বোনাস + কমিশন)
         const totalEarned = (user.gmailEarn || 0) + (user.facebookEarn || 0) + 
                            (user.telegramEarn || 0) + (user.whatsappEarn || 0) + 
                            (user.dailyBonus || 0) + (user.totalCommission || 0);
         
+        // ম্যানুয়ালি যোগ করা টাকা
+        const manualAdded = user.manualAdded || 0;
+        
         // মোট উত্তলন হিসাব করুন
         const totalWithdrawn = user.totalWithdrawn || 0;
         
-        // বর্তমান ব্যালেন্স = মোট আয় - মোট উত্তলন
-        return totalEarned - totalWithdrawn;
+        // বর্তমান ব্যালেন্স = মোট আয় + ম্যানুয়ালি যোগ - মোট উত্তলন
+        return totalEarned + manualAdded - totalWithdrawn;
     }
 
     // পেজ লোড হওয়ার সাথে সাথে
@@ -1998,28 +2005,17 @@
             }
         });
 
-        // উত্তলন স্ট্যাটাস পরিবর্তনের জন্য লিসেনার
-        const withdrawalsRef = database.ref('withdrawals');
-        withdrawalsRef.on('child_changed', async (snapshot) => {
-            const updatedWithdraw = snapshot.val();
-            
-            // যদি currentUser এর উত্তলন আপডেট হয়
-            if (currentUser && updatedWithdraw.userId === currentUser.uid) {
-                console.log("Withdraw status changed:", updatedWithdraw);
+        // ইউজার ডাটা আপডেট হওয়ার জন্য লিসেনার (যেমন ম্যানুয়ালি টাকা যোগ)
+        const userRef = database.ref('users');
+        userRef.on('child_changed', (snapshot) => {
+            if (currentUser && snapshot.key === currentUser.uid) {
+                const updatedUser = snapshot.val();
+                currentUser = { ...currentUser, ...updatedUser };
+                updateUI();
                 
-                // ইউজার ডাটা রিলোড করুন
-                const userSnapshot = await database.ref('users/' + currentUser.uid).once('value');
-                if (userSnapshot.exists()) {
-                    currentUser = userSnapshot.val();
-                    currentUser.uid = auth.currentUser.uid;
-                    updateUI();
-                    
-                    // টোস্ট দেখান
-                    if (updatedWithdraw.status === 'approved') {
-                        showToast(`✅ আপনার ${updatedWithdraw.amount} টাকা উত্তলন সফল হয়েছে`, 'success');
-                    } else if (updatedWithdraw.status === 'rejected') {
-                        showToast(`❌ আপনার উত্তলন রিকুয়েস্ট বাতিল হয়েছে`, 'error');
-                    }
+                // যদি manualAdded পরিবর্তন হয় তাহলে নোটিফিকেশন দেখান
+                if (updatedUser.manualAdded !== undefined) {
+                    showToast('💰 আপনার ব্যালেন্স আপডেট হয়েছে!', 'success');
                 }
             }
         });
@@ -2358,7 +2354,6 @@
                     // রেফারার আপডেট
                     database.ref('users/' + referrerId).update({
                         referrals: (referrerData.referrals || 0) + 1,
-                        balance: (referrerData.balance || 0) + 20,
                         totalCommission: (referrerData.totalCommission || 0) + 20
                     });
                     
@@ -2385,11 +2380,12 @@
                 telegramEarn: 0,
                 whatsappEarn: 0,
                 dailyBonus: 0,
+                manualAdded: 0, // ম্যানুয়ালি যোগ করা টাকা
                 gmailCount: 0,
                 facebookCount: 0,
                 telegramCount: 0,
                 whatsappCount: 0,
-                totalWithdrawn: 0, // মোট উত্তলন ট্র্যাক করার জন্য
+                totalWithdrawn: 0,
                 completedTasks: {
                     gmail: false,
                     facebook: false,
@@ -2558,11 +2554,14 @@
                          (currentUser.telegramEarn || 0) + (currentUser.whatsappEarn || 0) + 
                          (currentUser.dailyBonus || 0) + (currentUser.totalCommission || 0);
         
-        // মোট উত্তলন হিসাব করুন
+        // ম্যানুয়ালি যোগ করা টাকা
+        let manualAdded = currentUser.manualAdded || 0;
+        
+        // মোট উত্তলন
         let totalWithdrawn = currentUser.totalWithdrawn || 0;
         
-        // বর্তমান ব্যালেন্স = মোট আয় - মোট উত্তলন
-        let currentBalance = totalEarned - totalWithdrawn;
+        // বর্তমান ব্যালেন্স
+        let currentBalance = totalEarned + manualAdded - totalWithdrawn;
         
         document.getElementById('walletBalance').innerText = `৳ ${currentBalance}`;
         document.getElementById('gmailEarn').innerText = `৳ ${currentUser.gmailEarn || 0}`;
@@ -2570,7 +2569,8 @@
         document.getElementById('telegramEarn').innerText = `৳ ${currentUser.telegramEarn || 0}`;
         document.getElementById('whatsappEarn').innerText = `৳ ${currentUser.whatsappEarn || 0}`;
         document.getElementById('bonusEarn').innerText = `৳ ${currentUser.dailyBonus || 0}`;
-        document.getElementById('totalEarn').innerText = `৳ ${totalEarned}`;
+        document.getElementById('manualAdded').innerText = `৳ ${manualAdded}`;
+        document.getElementById('totalEarn').innerText = `৳ ${totalEarned + manualAdded}`;
 
         document.getElementById('totalReferrals').innerText = currentUser.referrals || 0;
         document.getElementById('activeReferrals').innerText = currentUser.referrals || 0;
@@ -2959,8 +2959,8 @@
             
             // মোট আয় অনুযায়ী সাজান
             users.sort((a, b) => {
-                let aTotal = (a.gmailEarn || 0) + (a.facebookEarn || 0) + (a.telegramEarn || 0) + (a.whatsappEarn || 0) + (a.dailyBonus || 0);
-                let bTotal = (b.gmailEarn || 0) + (b.facebookEarn || 0) + (b.telegramEarn || 0) + (b.whatsappEarn || 0) + (b.dailyBonus || 0);
+                let aTotal = (a.gmailEarn || 0) + (a.facebookEarn || 0) + (a.telegramEarn || 0) + (a.whatsappEarn || 0) + (a.dailyBonus || 0) + (a.manualAdded || 0);
+                let bTotal = (b.gmailEarn || 0) + (b.facebookEarn || 0) + (b.telegramEarn || 0) + (b.whatsappEarn || 0) + (b.dailyBonus || 0) + (b.manualAdded || 0);
                 return bTotal - aTotal;
             });
             
@@ -2969,7 +2969,7 @@
             } else {
                 let rank = 1;
                 users.slice(0, 10).forEach(user => {
-                    let totalEarned = (user.gmailEarn || 0) + (user.facebookEarn || 0) + (user.telegramEarn || 0) + (user.whatsappEarn || 0) + (user.dailyBonus || 0);
+                    let totalEarned = (user.gmailEarn || 0) + (user.facebookEarn || 0) + (user.telegramEarn || 0) + (user.whatsappEarn || 0) + (user.dailyBonus || 0) + (user.manualAdded || 0);
                     let medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '📌';
                     html += `<div class="info-box">${medal} ${rank}. ${user.name} - ৳ ${totalEarned}</div>`;
                     rank++;
@@ -2992,12 +2992,13 @@
                          (currentUser.telegramEarn || 0) + (currentUser.whatsappEarn || 0) + 
                          (currentUser.dailyBonus || 0) + (currentUser.totalCommission || 0);
         
+        let manualAdded = currentUser.manualAdded || 0;
         let totalWithdrawn = currentUser.totalWithdrawn || 0;
-        let currentBalance = totalEarned - totalWithdrawn;
+        let currentBalance = totalEarned + manualAdded - totalWithdrawn;
         
         let html = `
             <div class="modal-header"><h3>💸 টাকা উত্তলন</h3><span class="close-btn" onclick="closeModal()">&times;</span></div>
-            <p>মোট আয়: ৳ ${totalEarned}</p>
+            <p>মোট আয়: ৳ ${totalEarned + manualAdded}</p>
             <p>মোট উত্তলন: ৳ ${totalWithdrawn}</p>
             <p><strong>বর্তমান ব্যালেন্স: ৳ ${currentBalance}</strong></p>
             <input class="task-input" id="withdrawNumber" placeholder="📱 বিকাশ নাম্বার">
@@ -3020,8 +3021,9 @@
                          (currentUser.telegramEarn || 0) + (currentUser.whatsappEarn || 0) + 
                          (currentUser.dailyBonus || 0) + (currentUser.totalCommission || 0);
         
+        let manualAdded = currentUser.manualAdded || 0;
         let totalWithdrawn = currentUser.totalWithdrawn || 0;
-        let currentBalance = totalEarned - totalWithdrawn;
+        let currentBalance = totalEarned + manualAdded - totalWithdrawn;
         
         if (!number || !amount) {
             showToast('সব তথ্য দিন', 'error');
