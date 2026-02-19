@@ -1122,6 +1122,28 @@
         .balance-change {
             animation: balanceChange 0.5s ease;
         }
+
+        /* কাউন্টডাউন টাইমার */
+        .reset-timer {
+            background: #f0f4ff;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 10px 0;
+            text-align: center;
+            border: 1px solid #667eea;
+        }
+
+        .reset-timer .timer-text {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .reset-timer .timer-value {
+            font-size: 18px;
+            color: #28a745;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -1268,6 +1290,12 @@
             <div class="price-note">* মিনিমাম ১ পিস</div>
         </div>
 
+        <!-- রিসেট টাইমার -->
+        <div class="reset-timer" id="gmailResetTimer" style="display: none;">
+            <div class="timer-text">⏰ পরবর্তী রিসেট হবে</div>
+            <div class="timer-value" id="gmailTimerValue">২৩:৫৯:৫৯</div>
+        </div>
+
         <!-- প্রোগ্রেস কার্ড -->
         <div class="progress-card" id="gmailProgressCard">
             <div class="progress-header">
@@ -1331,7 +1359,7 @@
             <ul>
                 <li><i class="fas fa-check-circle"></i> সঠিক ইমেইল ও পাসওয়ার্ড দিন</li>
                 <li><i class="fas fa-check-circle"></i> একদিনে ২০টি পর্যন্ত কাজ জমা দিতে পারবেন</li>
-                <li><i class="fas fa-check-circle"></i> সর্বোচ্চ ২০টি কাজ করার পর আজকের লিমিট শেষ</li>
+                <li><i class="fas fa-check-circle"></i> প্রতিদিন রাত ১২টায় লিমিট রিসেট হবে</li>
             </ul>
         </div>
 
@@ -1387,6 +1415,12 @@
             <div class="price-title">প্রতি পিস মূল্য</div>
             <div class="price-amount">৳ <span id="facebookPriceValue">১০</span></div>
             <div class="price-note">* মিনিমাম ১ পিস</div>
+        </div>
+
+        <!-- রিসেট টাইমার -->
+        <div class="reset-timer" id="facebookResetTimer" style="display: none;">
+            <div class="timer-text">⏰ পরবর্তী রিসেট হবে</div>
+            <div class="timer-value" id="facebookTimerValue">২৩:৫৯:৫৯</div>
         </div>
 
         <!-- প্রোগ্রেস কার্ড -->
@@ -1451,7 +1485,7 @@
             <ul>
                 <li><i class="fas fa-check-circle"></i> সঠিক ইমেইল ও পাসওয়ার্ড দিন</li>
                 <li><i class="fas fa-check-circle"></i> একদিনে ২০টি পর্যন্ত কাজ জমা দিতে পারবেন</li>
-                <li><i class="fas fa-check-circle"></i> সর্বোচ্চ ২০টি কাজ করার পর আজকের লিমিট শেষ</li>
+                <li><i class="fas fa-check-circle"></i> প্রতিদিন রাত ১২টায় লিমিট রিসেট হবে</li>
             </ul>
         </div>
 
@@ -1505,6 +1539,12 @@
             <div class="price-title">প্রতি পিস মূল্য</div>
             <div class="price-amount">৳ <span id="telegramPriceValue">১৫</span></div>
             <div class="price-note">* মিনিমাম ১ পিস</div>
+        </div>
+
+        <!-- রিসেট টাইমার -->
+        <div class="reset-timer" id="telegramResetTimer" style="display: none;">
+            <div class="timer-text">⏰ পরবর্তী রিসেট হবে</div>
+            <div class="timer-value" id="telegramTimerValue">২৩:৫৯:৫৯</div>
         </div>
 
         <!-- প্রোগ্রেস কার্ড -->
@@ -1570,6 +1610,7 @@
                 <li><i class="fas fa-check-circle"></i> সঠিক ফোন নাম্বার দিন</li>
                 <li><i class="fas fa-check-circle"></i> ইউজার আইডি সঠিকভাবে দিন</li>
                 <li><i class="fas fa-check-circle"></i> একদিনে ২০টি পর্যন্ত কাজ জমা দিতে পারবেন</li>
+                <li><i class="fas fa-check-circle"></i> প্রতিদিন রাত ১২টায় লিমিট রিসেট হবে</li>
             </ul>
         </div>
 
@@ -1623,6 +1664,12 @@
             <div class="price-title">প্রতি পিস মূল্য</div>
             <div class="price-amount">৳ <span id="whatsappPriceValue">১৫</span></div>
             <div class="price-note">* মিনিমাম ১ পিস</div>
+        </div>
+
+        <!-- রিসেট টাইমার -->
+        <div class="reset-timer" id="whatsappResetTimer" style="display: none;">
+            <div class="timer-text">⏰ পরবর্তী রিসেট হবে</div>
+            <div class="timer-value" id="whatsappTimerValue">২৩:৫৯:৫৯</div>
         </div>
 
         <!-- প্রোগ্রেস কার্ড -->
@@ -1687,7 +1734,7 @@
             <ul>
                 <li><i class="fas fa-check-circle"></i> সঠিক ফোন নাম্বার দিন</li>
                 <li><i class="fas fa-check-circle"></i> একদিনে ২০টি পর্যন্ত কাজ জমা দিতে পারবেন</li>
-                <li><i class="fas fa-check-circle"></i> সর্বোচ্চ ২০টি কাজ করার পর আজকের লিমিট শেষ</li>
+                <li><i class="fas fa-check-circle"></i> প্রতিদিন রাত ১২টায় লিমিট রিসেট হবে</li>
             </ul>
         </div>
 
@@ -1912,6 +1959,7 @@
     let currentUser = null;
     let sellHistory = [];
     let withdrawHistory = [];
+    let resetTimers = {};
     let adminSettings = {
         gmail: { price: 10, email: 'gmail.sell@onlineproject.com', password: 'Gmail@2024' },
         facebook: { price: 10, email: 'fb.sell@onlineproject.com', password: 'Facebook@2024' },
@@ -1931,7 +1979,7 @@
     // সর্বোচ্চ কাজের সীমা
     const MAX_TASKS = 20;
 
-    // টেলিগ্রাম লিংক - আপডেট করা হয়েছে
+    // টেলিগ্রাম লিংক
     const TELEGRAM_LINK = 'https://t.me/onlineprojectbd78';
 
     // আপডেট টাইমস্ট্যাম্প
@@ -1968,25 +2016,18 @@
         document.getElementById('loadingOverlay').classList.remove('active');
     }
 
-    // ইউজারের মোট ব্যালেন্স হিসাব করুন (আয় + ম্যানুয়ালি যোগ - উত্তলন - ম্যানুয়ালি কাটা)
+    // ইউজারের মোট ব্যালেন্স হিসাব করুন
     function calculateUserBalance(user) {
         if (!user) return 0;
         
-        // মোট আয় হিসাব করুন (কাজ + বোনাস + কমিশন)
         const totalEarned = (user.gmailEarn || 0) + (user.facebookEarn || 0) + 
                            (user.telegramEarn || 0) + (user.whatsappEarn || 0) + 
                            (user.dailyBonus || 0) + (user.totalCommission || 0);
         
-        // ম্যানুয়ালি যোগ করা টাকা
         const manualAdded = user.manualAdded || 0;
-        
-        // ম্যানুয়ালি কাটা টাকা
         const manualRemoved = user.manualRemoved || 0;
-        
-        // উত্তলনের মাধ্যমে কাটা টাকা
         const totalWithdrawn = user.totalWithdrawn || 0;
         
-        // বর্তমান ব্যালেন্স = মোট আয় + ম্যানুয়ালি যোগ - ম্যানুয়ালি কাটা - উত্তলন
         return totalEarned + manualAdded - manualRemoved - totalWithdrawn;
     }
 
@@ -1999,6 +2040,86 @@
         }, 500);
     }
 
+    // রিসেট টাইমার শুরু করুন
+    function startResetTimers() {
+        const types = ['gmail', 'facebook', 'telegram', 'whatsapp'];
+        
+        types.forEach(type => {
+            if (resetTimers[type]) {
+                clearInterval(resetTimers[type]);
+            }
+            
+            resetTimers[type] = setInterval(() => {
+                updateResetTimer(type);
+            }, 1000);
+        });
+    }
+
+    // রিসেট টাইমার আপডেট করুন
+    function updateResetTimer(type) {
+        const now = new Date();
+        const midnight = new Date(now);
+        midnight.setHours(24, 0, 0, 0); // আগামীকাল রাত ১২টা
+        
+        const timeUntilMidnight = midnight - now;
+        
+        if (timeUntilMidnight <= 0) {
+            // রিসেট টাইম
+            resetDailyLimits();
+            return;
+        }
+        
+        const hours = Math.floor(timeUntilMidnight / (1000 * 60 * 60));
+        const minutes = Math.floor((timeUntilMidnight % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeUntilMidnight % (1000 * 60)) / 1000);
+        
+        const timerValue = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        const timerElement = document.getElementById(`${type}TimerValue`);
+        const timerContainer = document.getElementById(`${type}ResetTimer`);
+        
+        if (timerElement && timerContainer) {
+            timerElement.innerText = timerValue;
+            
+            // শুধু দেখান যখন লিমিট শেষ
+            if (currentUser && (currentUser[type + 'Count'] || 0) >= MAX_TASKS) {
+                timerContainer.style.display = 'block';
+            } else {
+                timerContainer.style.display = 'none';
+            }
+        }
+    }
+
+    // দৈনিক লিমিট রিসেট করুন
+    async function resetDailyLimits() {
+        if (!currentUser) return;
+        
+        console.log("Resetting daily limits for all projects");
+        
+        const types = ['gmail', 'facebook', 'telegram', 'whatsapp'];
+        const updates = {};
+        
+        types.forEach(type => {
+            updates[type + 'Count'] = 0;
+        });
+        
+        try {
+            await database.ref('users/' + currentUser.uid).update(updates);
+            
+            // লোকাল ডাটা আপডেট করুন
+            types.forEach(type => {
+                currentUser[type + 'Count'] = 0;
+            });
+            
+            updateUI();
+            updateAllProgressBars();
+            
+            showToast('🔄 আজকের নতুন কাজ শুরু হয়েছে! ২০টি কাজ করতে পারবেন', 'info');
+        } catch (error) {
+            console.error("Error resetting limits:", error);
+        }
+    }
+
     // পেজ লোড হওয়ার সাথে সাথে
     window.onload = function() {
         showLoading();
@@ -2009,30 +2130,21 @@
             if (snapshot.exists()) {
                 const newSettings = snapshot.val();
                 
-                // চেক করুন আসলেই পরিবর্তন হয়েছে কিনা
                 if (JSON.stringify(adminSettings) !== JSON.stringify(newSettings)) {
                     adminSettings = newSettings;
                     console.log("Settings updated in real-time:", adminSettings);
                     
-                    // আপডেট টাইমস্ট্যাম্প সেট করুন
                     lastUpdateTime = Date.now();
                     
-                    // ইউআই আপডেট করুন
                     updateUISettings();
-                    
-                    // হাইলাইট ইফেক্ট দেখান
                     highlightUpdatedFields();
-                    
-                    // নোটিফিকেশন দেখান
                     showUpdateNotification();
-                    
-                    // টোস্ট মেসেজ
                     showToast('এডমিন সেটিংস আপডেট হয়েছে', 'info');
                 }
             }
         });
 
-        // ইউজার ডাটা আপডেট হওয়ার জন্য লিসেনার (যেমন ম্যানুয়ালি টাকা যোগ/কাটা)
+        // ইউজার ডাটা আপডেট হওয়ার জন্য লিসেনার
         const userRef = database.ref('users');
         userRef.on('child_changed', (snapshot) => {
             if (currentUser && snapshot.key === currentUser.uid) {
@@ -2042,9 +2154,9 @@
                 const newBalance = calculateUserBalance(currentUser);
                 
                 updateUI();
+                updateAllProgressBars();
                 animateBalanceChange();
                 
-                // যদি manualAdded বা manualRemoved পরিবর্তন হয় তাহলে নোটিফিকেশন দেখান
                 if (updatedUser.manualAdded !== undefined && updatedUser.manualAdded > (currentUser.manualAdded || 0)) {
                     const addedAmount = updatedUser.manualAdded - (currentUser.manualAdded || 0);
                     showToast(`💰 ${addedAmount} টাকা আপনার একাউন্টে যোগ করা হয়েছে!`, 'success');
@@ -2062,7 +2174,6 @@
             if (user) {
                 console.log("User logged in:", user.email);
                 
-                // ইউজার ডাটা লোড করুন
                 const userRef = database.ref('users/' + user.uid);
                 const snapshot = await userRef.once('value');
                 
@@ -2070,7 +2181,6 @@
                     currentUser = snapshot.val();
                     currentUser.uid = user.uid;
                     
-                    // চেক করুন ইউজার ব্যান করা আছে কিনা
                     if (currentUser.banned) {
                         await auth.signOut();
                         showToast('আপনার একাউন্ট ব্যান করা হয়েছে!', 'error');
@@ -2079,7 +2189,6 @@
                         return;
                     }
                     
-                    // সেল হিস্টোরি লোড করুন
                     const sellHistoryRef = database.ref('sellHistory/' + user.uid);
                     const sellSnapshot = await sellHistoryRef.once('value');
                     if (sellSnapshot.exists()) {
@@ -2088,7 +2197,6 @@
                         sellHistory = [];
                     }
                     
-                    // উইথড্র হিস্টোরি লোড করুন
                     const withdrawHistoryRef = database.ref('withdrawals')
                         .orderByChild('userId')
                         .equalTo(user.uid);
@@ -2101,12 +2209,10 @@
                         });
                     });
                     
-                    // হোম পেজ দেখান
                     hideAllPages();
                     document.getElementById('home-page').classList.add('active');
                     document.getElementById('bottomNav').style.display = 'flex';
                     
-                    // নেভিগেশন বার আপডেট
                     document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
                     document.querySelector('.nav-item[onclick="switchPage(\'home\')"]').classList.add('active');
                     
@@ -2114,6 +2220,7 @@
                     showWelcomeNotice();
                     updateBanner();
                     updateAllProgressBars();
+                    startResetTimers(); // টাইমার শুরু করুন
                 } else {
                     console.log("User data not found");
                     showSigninPage();
@@ -2157,18 +2264,17 @@
         const percentage = (count / MAX_TASKS) * 100;
         const remaining = MAX_TASKS - count;
         
-        // প্রোগ্রেস বার আপডেট
         const progressBar = document.getElementById(type + 'ProgressBar');
         const progressCount = document.getElementById(type + 'ProgressCount');
         const progressText = document.getElementById(type + 'ProgressText');
         const limitMessage = document.getElementById(type + 'LimitMessage');
         const submitBtn = document.getElementById(type + 'SubmitBtn');
+        const timerContainer = document.getElementById(type + 'ResetTimer');
         
         if (progressBar) progressBar.style.width = percentage + '%';
         if (progressCount) progressCount.innerText = `${count}/${MAX_TASKS}`;
         if (progressText) progressText.innerText = `${count}টি কাজ সম্পন্ন, ${remaining}টি বাকি`;
         
-        // সীমা শেষ হলে মেসেজ দেখান এবং বাটন ডিজেবল করুন
         if (count >= MAX_TASKS) {
             if (limitMessage) {
                 limitMessage.style.display = 'flex';
@@ -2182,8 +2288,10 @@
                 submitBtn.style.opacity = '0.5';
                 submitBtn.title = 'আজকের মতো আপনার কাজের লিমিট শেষ';
             }
+            if (timerContainer) {
+                timerContainer.style.display = 'block';
+            }
             
-            // ফর্ম ইনপুট ডিজেবল
             const inputs = document.querySelectorAll(`#${type}-sell-page input`);
             inputs.forEach(input => {
                 input.disabled = true;
@@ -2195,6 +2303,9 @@
                 submitBtn.disabled = false;
                 submitBtn.style.opacity = '1';
                 submitBtn.title = '';
+            }
+            if (timerContainer) {
+                timerContainer.style.display = 'none';
             }
             
             const inputs = document.querySelectorAll(`#${type}-sell-page input`);
@@ -2227,16 +2338,14 @@
         }
     }
 
-    // ইউআই সেটিংস আপডেট - এডমিন থেকে পরিবর্তন হলে
+    // ইউআই সেটিংস আপডেট
     function updateUISettings() {
-        // আপডেট টাইম ফরম্যাট করুন
         const updateTime = new Date(lastUpdateTime).toLocaleTimeString('bn-BD', {
             hour: '2-digit',
             minute: '2-digit',
             second: '2-digit'
         });
         
-        // প্রাইস আপডেট
         document.getElementById('gmailPrice').innerText = `৳ ${adminSettings.gmail?.price || 10}`;
         document.getElementById('facebookPrice').innerText = `৳ ${adminSettings.facebook?.price || 10}`;
         document.getElementById('telegramPrice').innerText = `৳ ${adminSettings.telegram?.price || 15}`;
@@ -2252,17 +2361,14 @@
         document.getElementById('telegramPrice2').innerText = adminSettings.telegram?.price || 15;
         document.getElementById('whatsappPrice2').innerText = adminSettings.whatsapp?.price || 15;
         
-        // টাস্ক প্রাইস আপডেট
         document.getElementById('task1Price').innerText = adminSettings.gmail?.price || 10;
         document.getElementById('task2Price').innerText = adminSettings.facebook?.price || 10;
         document.getElementById('task3Price').innerText = adminSettings.telegram?.price || 15;
         document.getElementById('task4Price').innerText = adminSettings.whatsapp?.price || 15;
         
-        // বোনাস আপডেট
         document.getElementById('bonusAmountDisplay').innerText = adminSettings.bonus || 50;
         document.getElementById('claimBonusAmount').innerText = adminSettings.bonus || 50;
         
-        // এডমিন তথ্য আপডেট
         if (adminSettings.adminInfo) {
             if (adminSettings.adminInfo.gmail) {
                 document.getElementById('gmailAdminEmail').innerText = adminSettings.adminInfo.gmail.email || 'gmail.sell@onlineproject.com';
@@ -2285,7 +2391,6 @@
                 document.getElementById('whatsappUpdateTime').innerText = `সর্বশেষ আপডেট: ${updateTime}`;
             }
         } else {
-            // যদি adminInfo না থাকে, তাহলে সরাসরি settings থেকে নিন
             document.getElementById('gmailAdminEmail').innerText = adminSettings.gmail?.email || 'gmail.sell@onlineproject.com';
             document.getElementById('gmailAdminPassword').innerText = adminSettings.gmail?.password || 'Gmail@2024';
             document.getElementById('facebookAdminEmail').innerText = adminSettings.facebook?.email || 'fb.sell@onlineproject.com';
@@ -2377,7 +2482,6 @@
 
             let newReferralCode = 'REF' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
-            // রেফারেল বোনাস
             if (referralCode) {
                 const referrerSnapshot = await database.ref('users')
                     .orderByChild('referralCode')
@@ -2388,13 +2492,11 @@
                     const referrerData = childSnapshot.val();
                     const referrerId = childSnapshot.key;
                     
-                    // রেফারার আপডেট
                     database.ref('users/' + referrerId).update({
                         referrals: (referrerData.referrals || 0) + 1,
                         totalCommission: (referrerData.totalCommission || 0) + 20
                     });
                     
-                    // রেফারেল লিস্ট আপডেট
                     const referralListRef = database.ref('users/' + referrerId + '/referralList');
                     referralListRef.push({
                         name: name,
@@ -2405,7 +2507,6 @@
                 });
             }
 
-            // নতুন ইউজারের ডাটা তৈরি
             const userData = {
                 name: name,
                 email: email,
@@ -2417,8 +2518,8 @@
                 telegramEarn: 0,
                 whatsappEarn: 0,
                 dailyBonus: 0,
-                manualAdded: 0, // ম্যানুয়ালি যোগ করা টাকা
-                manualRemoved: 0, // ম্যানুয়ালি কাটা টাকা
+                manualAdded: 0,
+                manualRemoved: 0,
                 gmailCount: 0,
                 facebookCount: 0,
                 telegramCount: 0,
@@ -2434,7 +2535,6 @@
                 banned: false
             };
 
-            // Firebase Realtime Database এ সংরক্ষণ
             await database.ref('users/' + user.uid).set(userData);
             
             showToast('🎉 সাইন ইন সফল হয়েছে!', 'success');
@@ -2473,14 +2573,12 @@
             const userCredential = await auth.signInWithEmailAndPassword(email, password);
             const user = userCredential.user;
             
-            // ইউজার ডাটা লোড করুন
             const userRef = database.ref('users/' + user.uid);
             const snapshot = await userRef.once('value');
             
             if (snapshot.exists()) {
                 const userData = snapshot.val();
                 
-                // চেক করুন ইউজার ব্যান করা আছে কিনা
                 if (userData.banned) {
                     await auth.signOut();
                     showToast('আপনার একাউন্ট ব্যান করা হয়েছে!', 'error');
@@ -2524,7 +2622,6 @@
         document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
         event.target.closest('.nav-item').classList.add('active');
         
-        // Realtime Database থেকে সর্বশেষ ডাটা লোড
         const snapshot = await database.ref('users/' + currentUser.uid).once('value');
         if (snapshot.exists()) {
             currentUser = snapshot.val();
@@ -2587,21 +2684,13 @@
         document.getElementById('profileEmail').innerText = currentUser.email || '-';
         document.getElementById('referralCodeDisplay').innerText = currentUser.referralCode || 'N/A';
 
-        // মোট আয় হিসাব করুন
         let totalEarned = (currentUser.gmailEarn || 0) + (currentUser.facebookEarn || 0) + 
                          (currentUser.telegramEarn || 0) + (currentUser.whatsappEarn || 0) + 
                          (currentUser.dailyBonus || 0) + (currentUser.totalCommission || 0);
         
-        // ম্যানুয়ালি যোগ করা টাকা
         let manualAdded = currentUser.manualAdded || 0;
-        
-        // ম্যানুয়ালি কাটা টাকা
         let manualRemoved = currentUser.manualRemoved || 0;
-        
-        // উত্তলনের মাধ্যমে কাটা টাকা
         let totalWithdrawn = currentUser.totalWithdrawn || 0;
-        
-        // বর্তমান ব্যালেন্স
         let currentBalance = totalEarned + manualAdded - manualRemoved - totalWithdrawn;
         
         document.getElementById('walletBalance').innerText = `৳ ${currentBalance}`;
@@ -2655,7 +2744,6 @@
         
         let statusDiv = document.getElementById(type + '-today-status');
         
-        // আজকের মোট সাবমিট কাউন্ট দেখান
         const todayCount = todayTask.length;
         const currentCount = currentUser[type + 'Count'] || 0;
         const remainingCount = MAX_TASKS - currentCount;
@@ -2663,7 +2751,6 @@
         if (todayCount > 0) {
             let statusHtml = '';
             
-            // স্ট্যাটাস দেখান
             todayTask.forEach(task => {
                 if (task.status === 'approved') {
                     statusHtml += '<div class="status-badge success" style="margin-bottom: 5px;"><i class="fas fa-check-circle"></i> একটি কাজ সফল হয়েছে</div>';
@@ -2674,7 +2761,6 @@
                 }
             });
             
-            // কাউন্ট তথ্য যোগ করুন
             statusHtml += `<div class="info-box" style="margin-top: 10px; padding: 8px; font-size: 13px;">
                 <i class="fas fa-info-circle"></i> আজকে ${todayCount}টি কাজ জমা দিয়েছেন, আরও ${remainingCount}টি কাজ বাকি
             </div>`;
@@ -2691,12 +2777,10 @@
             return;
         }
 
-        // কাজের সীমা চেক - প্রতিদিন ২০টি করে
         const currentCount = currentUser[type + 'Count'] || 0;
         if (currentCount >= MAX_TASKS) {
             showToast(`আজকের মতো আপনার কাজের লিমিট শেষ। আগামীকাল আবার চেষ্টা করুন।`, 'error');
             
-            // লিমিট মেসেজ দেখান
             const limitMessage = document.getElementById(type + 'LimitMessage');
             if (limitMessage) {
                 limitMessage.style.display = 'flex';
@@ -2751,11 +2835,9 @@
 
         let today = new Date().toLocaleDateString('bn-BD');
         
-        // আজকের সাবমিট সংখ্যা হিসাব করুন
         const todayTasks = sellHistory.filter(task => task.type === type && task.date === today);
         const todaySubmitCount = todayTasks.length;
         
-        // চেক করুন আজকে সর্বোচ্চ ২০টির বেশি জমা দেওয়া যাবে কিনা
         if (todaySubmitCount >= MAX_TASKS) {
             showToast(`আজকে আপনি সর্বোচ্চ ${MAX_TASKS}টি কাজ জমা দিতে পারবেন`, 'error');
             return;
@@ -2775,16 +2857,13 @@
         showLoading();
         
         try {
-            // Firebase এ সংরক্ষণ
             await database.ref('sellHistory/' + currentUser.uid).set(sellHistory);
             
             showToast(`✅ আপনার কাজ জমা হয়েছে। আজকে আপনি ${todaySubmitCount + 1}টি কাজ জমা দিয়েছেন।`, 'success');
             
-            // পেজ রিফ্রেশ করুন
             updateTodayStatus(type);
             updateProgressBar(type);
             
-            // ফর্ম খালি করা
             switch(type) {
                 case 'gmail':
                     document.getElementById('gmail-email').value = '';
@@ -2825,7 +2904,6 @@
         if (typeTasks.length === 0) {
             html += '<p style="text-align: center; padding: 20px;">কোনো ইতিহাস নেই</p>';
         } else {
-            // গ্রুপ বাই ডেট
             const groupedByDate = {};
             typeTasks.forEach(task => {
                 if (!groupedByDate[task.date]) {
@@ -3000,7 +3078,6 @@
                 });
             });
             
-            // মোট ব্যালেন্স অনুযায়ী সাজান
             users.sort((a, b) => {
                 let aTotal = (a.gmailEarn || 0) + (a.facebookEarn || 0) + (a.telegramEarn || 0) + (a.whatsappEarn || 0) + (a.dailyBonus || 0) + (a.manualAdded || 0) - (a.manualRemoved || 0) - (a.totalWithdrawn || 0);
                 let bTotal = (b.gmailEarn || 0) + (b.facebookEarn || 0) + (b.telegramEarn || 0) + (b.whatsappEarn || 0) + (b.dailyBonus || 0) + (b.manualAdded || 0) - (b.manualRemoved || 0) - (b.totalWithdrawn || 0);
@@ -3088,7 +3165,6 @@
         showLoading();
         
         try {
-            // উত্তলন রিকোয়েস্ট সংরক্ষণ (স্ট্যাটাস পেন্ডিং)
             const withdrawData = {
                 userId: currentUser.uid,
                 userName: currentUser.name,
@@ -3195,6 +3271,15 @@
             currentUser = null;
             sellHistory = [];
             withdrawHistory = [];
+            
+            // টাইমার বন্ধ করুন
+            const types = ['gmail', 'facebook', 'telegram', 'whatsapp'];
+            types.forEach(type => {
+                if (resetTimers[type]) {
+                    clearInterval(resetTimers[type]);
+                }
+            });
+            
             showSigninPage();
         } catch (error) {
             console.error('Logout error:', error);
