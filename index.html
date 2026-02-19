@@ -1111,6 +1111,17 @@
             gap: 3px;
             margin-top: 5px;
         }
+
+        /* ব্যালেন্স চেঞ্জ এনিমেশন */
+        @keyframes balanceChange {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); color: #ffd700; }
+            100% { transform: scale(1); }
+        }
+
+        .balance-change {
+            animation: balanceChange 0.5s ease;
+        }
     </style>
 </head>
 <body>
@@ -1803,8 +1814,12 @@
                 <span>➕ ম্যানুয়ালি যোগ:</span>
                 <span id="manualAdded">৳ ০</span>
             </div>
+            <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                <span>➖ ম্যানুয়ালি কাটা:</span>
+                <span id="manualRemoved">৳ ০</span>
+            </div>
             <div style="display: flex; justify-content: space-between; margin: 5px 0; font-weight: bold; border-top: 1px solid #ddd; padding-top: 5px;">
-                <span>📈 মোট আয়:</span>
+                <span>📈 নেট ব্যালেন্স:</span>
                 <span id="totalEarn">৳ ০</span>
             </div>
         </div>
@@ -1953,7 +1968,7 @@
         document.getElementById('loadingOverlay').classList.remove('active');
     }
 
-    // ইউজারের মোট ব্যালেন্স হিসাব করুন (আয় + ম্যানুয়ালি যোগ - উত্তলন)
+    // ইউজারের মোট ব্যালেন্স হিসাব করুন (আয় + ম্যানুয়ালি যোগ - উত্তলন - ম্যানুয়ালি কাটা)
     function calculateUserBalance(user) {
         if (!user) return 0;
         
@@ -1965,11 +1980,23 @@
         // ম্যানুয়ালি যোগ করা টাকা
         const manualAdded = user.manualAdded || 0;
         
-        // মোট উত্তলন হিসাব করুন
+        // ম্যানুয়ালি কাটা টাকা
+        const manualRemoved = user.manualRemoved || 0;
+        
+        // উত্তলনের মাধ্যমে কাটা টাকা
         const totalWithdrawn = user.totalWithdrawn || 0;
         
-        // বর্তমান ব্যালেন্স = মোট আয় + ম্যানুয়ালি যোগ - মোট উত্তলন
-        return totalEarned + manualAdded - totalWithdrawn;
+        // বর্তমান ব্যালেন্স = মোট আয় + ম্যানুয়ালি যোগ - ম্যানুয়ালি কাটা - উত্তলন
+        return totalEarned + manualAdded - manualRemoved - totalWithdrawn;
+    }
+
+    // অ্যানিমেশন সহ ব্যালেন্স আপডেট
+    function animateBalanceChange() {
+        const balanceElement = document.getElementById('walletBalance');
+        balanceElement.classList.add('balance-change');
+        setTimeout(() => {
+            balanceElement.classList.remove('balance-change');
+        }, 500);
     }
 
     // পেজ লোড হওয়ার সাথে সাথে
@@ -2005,17 +2032,27 @@
             }
         });
 
-        // ইউজার ডাটা আপডেট হওয়ার জন্য লিসেনার (যেমন ম্যানুয়ালি টাকা যোগ)
+        // ইউজার ডাটা আপডেট হওয়ার জন্য লিসেনার (যেমন ম্যানুয়ালি টাকা যোগ/কাটা)
         const userRef = database.ref('users');
         userRef.on('child_changed', (snapshot) => {
             if (currentUser && snapshot.key === currentUser.uid) {
                 const updatedUser = snapshot.val();
+                const oldBalance = calculateUserBalance(currentUser);
                 currentUser = { ...currentUser, ...updatedUser };
-                updateUI();
+                const newBalance = calculateUserBalance(currentUser);
                 
-                // যদি manualAdded পরিবর্তন হয় তাহলে নোটিফিকেশন দেখান
-                if (updatedUser.manualAdded !== undefined) {
-                    showToast('💰 আপনার ব্যালেন্স আপডেট হয়েছে!', 'success');
+                updateUI();
+                animateBalanceChange();
+                
+                // যদি manualAdded বা manualRemoved পরিবর্তন হয় তাহলে নোটিফিকেশন দেখান
+                if (updatedUser.manualAdded !== undefined && updatedUser.manualAdded > (currentUser.manualAdded || 0)) {
+                    const addedAmount = updatedUser.manualAdded - (currentUser.manualAdded || 0);
+                    showToast(`💰 ${addedAmount} টাকা আপনার একাউন্টে যোগ করা হয়েছে!`, 'success');
+                }
+                
+                if (updatedUser.manualRemoved !== undefined && updatedUser.manualRemoved > (currentUser.manualRemoved || 0)) {
+                    const removedAmount = updatedUser.manualRemoved - (currentUser.manualRemoved || 0);
+                    showToast(`💸 ${removedAmount} টাকা আপনার একাউন্ট থেকে কাটা হয়েছে!`, 'info');
                 }
             }
         });
@@ -2381,6 +2418,7 @@
                 whatsappEarn: 0,
                 dailyBonus: 0,
                 manualAdded: 0, // ম্যানুয়ালি যোগ করা টাকা
+                manualRemoved: 0, // ম্যানুয়ালি কাটা টাকা
                 gmailCount: 0,
                 facebookCount: 0,
                 telegramCount: 0,
@@ -2557,11 +2595,14 @@
         // ম্যানুয়ালি যোগ করা টাকা
         let manualAdded = currentUser.manualAdded || 0;
         
-        // মোট উত্তলন
+        // ম্যানুয়ালি কাটা টাকা
+        let manualRemoved = currentUser.manualRemoved || 0;
+        
+        // উত্তলনের মাধ্যমে কাটা টাকা
         let totalWithdrawn = currentUser.totalWithdrawn || 0;
         
         // বর্তমান ব্যালেন্স
-        let currentBalance = totalEarned + manualAdded - totalWithdrawn;
+        let currentBalance = totalEarned + manualAdded - manualRemoved - totalWithdrawn;
         
         document.getElementById('walletBalance').innerText = `৳ ${currentBalance}`;
         document.getElementById('gmailEarn').innerText = `৳ ${currentUser.gmailEarn || 0}`;
@@ -2570,7 +2611,8 @@
         document.getElementById('whatsappEarn').innerText = `৳ ${currentUser.whatsappEarn || 0}`;
         document.getElementById('bonusEarn').innerText = `৳ ${currentUser.dailyBonus || 0}`;
         document.getElementById('manualAdded').innerText = `৳ ${manualAdded}`;
-        document.getElementById('totalEarn').innerText = `৳ ${totalEarned + manualAdded}`;
+        document.getElementById('manualRemoved').innerText = `৳ ${manualRemoved}`;
+        document.getElementById('totalEarn').innerText = `৳ ${currentBalance}`;
 
         document.getElementById('totalReferrals').innerText = currentUser.referrals || 0;
         document.getElementById('activeReferrals').innerText = currentUser.referrals || 0;
@@ -2897,6 +2939,7 @@
                 
                 showToast(`🎉 অভিনন্দন! আপনি ${bonusAmount} টাকা বোনাস পেয়েছেন!`, 'success');
                 updateUI();
+                animateBalanceChange();
                 goBackToHome();
             } catch (error) {
                 console.error('Claim bonus error:', error);
@@ -2957,10 +3000,10 @@
                 });
             });
             
-            // মোট আয় অনুযায়ী সাজান
+            // মোট ব্যালেন্স অনুযায়ী সাজান
             users.sort((a, b) => {
-                let aTotal = (a.gmailEarn || 0) + (a.facebookEarn || 0) + (a.telegramEarn || 0) + (a.whatsappEarn || 0) + (a.dailyBonus || 0) + (a.manualAdded || 0);
-                let bTotal = (b.gmailEarn || 0) + (b.facebookEarn || 0) + (b.telegramEarn || 0) + (b.whatsappEarn || 0) + (b.dailyBonus || 0) + (b.manualAdded || 0);
+                let aTotal = (a.gmailEarn || 0) + (a.facebookEarn || 0) + (a.telegramEarn || 0) + (a.whatsappEarn || 0) + (a.dailyBonus || 0) + (a.manualAdded || 0) - (a.manualRemoved || 0) - (a.totalWithdrawn || 0);
+                let bTotal = (b.gmailEarn || 0) + (b.facebookEarn || 0) + (b.telegramEarn || 0) + (b.whatsappEarn || 0) + (b.dailyBonus || 0) + (b.manualAdded || 0) - (b.manualRemoved || 0) - (b.totalWithdrawn || 0);
                 return bTotal - aTotal;
             });
             
@@ -2969,9 +3012,9 @@
             } else {
                 let rank = 1;
                 users.slice(0, 10).forEach(user => {
-                    let totalEarned = (user.gmailEarn || 0) + (user.facebookEarn || 0) + (user.telegramEarn || 0) + (user.whatsappEarn || 0) + (user.dailyBonus || 0) + (user.manualAdded || 0);
+                    let totalBalance = (user.gmailEarn || 0) + (user.facebookEarn || 0) + (user.telegramEarn || 0) + (user.whatsappEarn || 0) + (user.dailyBonus || 0) + (user.manualAdded || 0) - (user.manualRemoved || 0) - (user.totalWithdrawn || 0);
                     let medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '📌';
-                    html += `<div class="info-box">${medal} ${rank}. ${user.name} - ৳ ${totalEarned}</div>`;
+                    html += `<div class="info-box">${medal} ${rank}. ${user.name} - ৳ ${totalBalance}</div>`;
                     rank++;
                 });
             }
@@ -2993,13 +3036,14 @@
                          (currentUser.dailyBonus || 0) + (currentUser.totalCommission || 0);
         
         let manualAdded = currentUser.manualAdded || 0;
+        let manualRemoved = currentUser.manualRemoved || 0;
         let totalWithdrawn = currentUser.totalWithdrawn || 0;
-        let currentBalance = totalEarned + manualAdded - totalWithdrawn;
+        let currentBalance = totalEarned + manualAdded - manualRemoved - totalWithdrawn;
         
         let html = `
             <div class="modal-header"><h3>💸 টাকা উত্তলন</h3><span class="close-btn" onclick="closeModal()">&times;</span></div>
             <p>মোট আয়: ৳ ${totalEarned + manualAdded}</p>
-            <p>মোট উত্তলন: ৳ ${totalWithdrawn}</p>
+            <p>মোট কাটা: ৳ ${manualRemoved + totalWithdrawn}</p>
             <p><strong>বর্তমান ব্যালেন্স: ৳ ${currentBalance}</strong></p>
             <input class="task-input" id="withdrawNumber" placeholder="📱 বিকাশ নাম্বার">
             <input class="task-input" id="withdrawAmount" placeholder="💰 পরিমাণ" type="number" min="100" max="${currentBalance}">
@@ -3022,8 +3066,9 @@
                          (currentUser.dailyBonus || 0) + (currentUser.totalCommission || 0);
         
         let manualAdded = currentUser.manualAdded || 0;
+        let manualRemoved = currentUser.manualRemoved || 0;
         let totalWithdrawn = currentUser.totalWithdrawn || 0;
-        let currentBalance = totalEarned + manualAdded - totalWithdrawn;
+        let currentBalance = totalEarned + manualAdded - manualRemoved - totalWithdrawn;
         
         if (!number || !amount) {
             showToast('সব তথ্য দিন', 'error');
